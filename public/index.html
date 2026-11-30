@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MARZ Artist Platform</title>
+<title>MARZ GenAI Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a working studio console for MARZ GenAI artists, confident and quiet.
    IDEA: a production slate/call sheet: chat is the live channel, the side rail is the sheet.
-   PICTURE: the chat itself, large, top-left; GenAI Studio as a generation bay.
+   PICTURE: the chat itself, large, top-left; Higgsfield as a generation bay.
    COLOUR and TYPE: MARZ black, bone ink, one hot signal red; Archivo condensed heavy for titles.
    LAYOUT: header slate, chat 3/5 + rail 2/5, stacks under 900px. */
 :root{color-scheme:dark;--bg:#0c0c0e;--panel:#16161a;--panel2:#1d1d22;--line:#2b2b31;--ink:#f2efe8;--mute:#9b98a1;--red:#ff4d2e;--blue:#7fb2ff;--bone:#e6dcc4}
@@ -395,10 +395,10 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 40px
 </style>
 </head>
 <body class="locked">
-<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT"><div class="gbox"><div id="gateLogo"></div><h1 id="gateT">Artist Platform</h1><p id="gateMsg">Checking your access…</p><p class="sub" id="gateWho"></p><div class="row" id="gateActs" hidden style="justify-content:center;margin-top:16px"><button class="btn hot" type="button" id="signIn">Sign back in</button><a class="btn" href="https://claude.ai" target="_blank" rel="noopener">Switch claude.ai account</a></div></div></div>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT"><div class="gbox"><div id="gateLogo"></div><h1 id="gateT">GenAI Studio</h1><p id="gateMsg">Checking your access…</p><p class="sub" id="gateWho"></p><div class="row" id="gateActs" hidden style="justify-content:center;margin-top:16px"><button class="btn hot" type="button" id="signIn">Sign back in</button><a class="btn" href="https://claude.ai" target="_blank" rel="noopener">Switch claude.ai account</a></div></div></div>
 <header>
-  <a class="mark" href="#main"><img src="data:image/png;base64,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" alt="MARZ" width="499" height="107"><span>Artist Platform</span></a>
-  <span class="who" id="whoAmI"></span><button class="btn sm" type="button" id="signOut" hidden style="margin-inline-start:8px">Sign out</button><span class="who" id="connNote"></span><nav><a href="#main" id="nav-main">Main<span id="mainStar" hidden title="New in Slack" aria-label="New Slack messages" style="color:var(--red);font-weight:800;margin-inline-start:3px">*</span></a><a href="#generator" id="nav-generator">GenAI Studio</a><a href="#assets" id="nav-assets">Plates &amp; Refs</a><a href="#qc" id="nav-qc">QC</a><a href="#slack" id="nav-slack">Slack<span class="badge" id="badge" hidden></span></a><a href="#training" id="nav-training">Training<span id="trainBadge"></span></a><a href="#workflows" id="nav-workflows" hidden>Workflows</a><a href="#admin" id="nav-admin" hidden>Admin</a></nav>
+  <a class="mark" href="#main"><img src="data:image/png;base64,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" alt="MARZ" width="499" height="107"><span>GenAI Studio</span></a>
+  <span class="who" id="whoAmI"></span><button class="btn sm" type="button" id="signOut" hidden style="margin-inline-start:8px">Sign out</button><span class="who" id="connNote"></span><nav><a href="#main" id="nav-main">Main<span id="mainStar" hidden title="New in Slack" aria-label="New Slack messages" style="color:var(--red);font-weight:800;margin-inline-start:3px">*</span></a><a href="#generator" id="nav-generator">Studio</a><a href="#assets" id="nav-assets">Plates &amp; Refs</a><a href="#qc" id="nav-qc">QC</a><a href="#slack" id="nav-slack">Slack<span class="badge" id="badge" hidden></span></a><a href="#training" id="nav-training">Training<span id="trainBadge"></span></a><a href="#workflows" id="nav-workflows" hidden>Workflows</a><a href="#admin" id="nav-admin" hidden>Admin</a></nav>
 </header>
 
 <main>
@@ -487,12 +487,12 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 40px
       </div>
 
       <div class="card">
-        <div class="row"><h2 class="grow">GenAI Studio</h2><a class="btn sm" href="#generator">Open bay</a></div>
+        <div class="row"><h2 class="grow">Studio</h2><a class="btn sm" href="#generator">Open bay</a></div>
         <div class="row" style="margin-top:12px;align-items:end">
           <div class="credits grow" id="miniCredits">—<small> credits</small></div>
           <div class="sub" id="miniPlan"></div>
         </div>
-        <div class="status" id="miniStatus">Connecting to GenAI Studio…</div>
+        <div class="status" id="miniStatus">Connecting to Higgsfield…</div>
         <div class="sub" id="miniAcct" style="margin-top:6px"></div>
       </div>
     </aside>
@@ -503,7 +503,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 40px
     <form id="fbForm" class="form" style="margin:0">
       <div class="row" style="gap:8px;flex-wrap:wrap">
         <div class="seg2" role="group" aria-label="Report type"><button type="button" data-fbtype="Bug" aria-pressed="true">Bug</button><button type="button" data-fbtype="Feature" aria-pressed="false">Feature request</button></div>
-        <select id="fbArea" aria-label="Area" style="flex:0 1 220px"><option>GenAI Studio</option><option>QC</option><option>Analysis</option><option>Plates &amp; Refs</option><option>Shot notes</option><option>Tasks</option><option>Calendar</option><option>Studio chat</option><option>Slack</option><option>Training</option><option>Sign-in / access</option><option>Other</option></select>
+        <select id="fbArea" aria-label="Area" style="flex:0 1 220px"><option>Studio</option><option>QC</option><option>Analysis</option><option>Plates &amp; Refs</option><option>Shot notes</option><option>Tasks</option><option>Calendar</option><option>Studio chat</option><option>Slack</option><option>Training</option><option>Sign-in / access</option><option>Other</option></select>
         <select id="fbPri" aria-label="Priority" style="flex:0 1 190px"><option value="Medium">Priority: Medium</option><option value="High">Priority: High (blocks my work)</option><option value="Low">Priority: Low</option></select>
       </div>
       <input id="fbTitle" maxlength="140" placeholder="Short title, e.g. Preview stays black after Generate" aria-label="Title">
@@ -516,7 +516,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 40px
 
 <section class="view" id="v-generator">
   <div class="hero-hf">
-    <div><h1>GenAI Studio</h1></div>
+    <div><h1>Higgsfield</h1></div>
     <div class="row"><div><div class="credits" id="hfCredits">—<small> credits</small></div><div class="sub" id="hfPlan"></div></div><button class="btn sm" id="refreshGens">Refresh</button></div>
   </div>
   <div class="studiorow">
@@ -609,7 +609,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 40px
         <label for="gNeg">Negative prompt <span class="sub">what to avoid; sent as the Avoid block of the prompt</span></label>
         <textarea id="gNeg" rows="2" placeholder="e.g. extra people, text or signage, warped architecture, lens flare, added grade" aria-label="Negative prompt"></textarea><div class="status err" id="negWarn" hidden></div>
         <div class="row"><button class="btn hot" id="genBtn">Generate</button><button class="btn" type="button" id="saveBtn">Save prompt</button><button class="btn" type="button" id="clearBtn" title="Empty What should change, the Prompt and the Negative prompt. Undo brings them back.">Clear prompt</button><button class="btn" type="button" id="favBtn" title="Save this workflow, model, settings and prompt as a favorite">★ Save to favorites</button><span class="grow"></span><button class="btn sm" type="button" id="undoBtn" disabled title="Undo (Ctrl+Z)">Undo</button><button class="btn sm" type="button" id="redoBtn" disabled title="Redo (Ctrl+Shift+Z)">Redo</button><span class="sub" id="draftNote" aria-live="polite"></span></div>
-        <div class="status" id="genStatus">Uses GenAI Studio credits. Video renders silent.</div>
+        <div class="status" id="genStatus">Uses the active backend’s credits (Admin › Backends). Video renders silent.</div>
       </section>
     </form>
       <aside class="card stp assist">
@@ -641,7 +641,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 40px
         <div class="sthead"><span class="n">5</span><h2 id="inTitle">Inputs</h2><span class="sub">Each file is checked as you add it.</span></div>
         <div id="inPane">
         <ul class="supply" id="supply">
-          <li class="srow"><label class="slot" id="sFirst"><input type="file" accept="image/png,image/*" id="fFirst" hidden><span class="sk">Upload</span><span class="sv" id="vFirst">4K PNG</span></label><div class="sinfo"><div class="shead"><span class="st miss" id="st-first">Missing</span><b>First Frame</b><button type="button" class="tip" aria-label="How to: first frame" data-tip="Export the first frame of the plate as a PNG at 4K (3840 px wide) from your comp or edit, not a screenshot. Add it here to check it, then pick the same file on Plates & Refs so GenAI Studio receives it. You can also press Edit on any result to use it.">i</button></div><small id="d-first"></small><button type="button" class="btn sm" data-an-in="first" hidden style="margin-top:6px;min-height:28px;padding:2px 10px;font-size:12px;width:fit-content;justify-self:start;align-self:flex-start">Upload for Analysis</button></div></li>
+          <li class="srow"><label class="slot" id="sFirst"><input type="file" accept="image/png,image/*" id="fFirst" hidden><span class="sk">Upload</span><span class="sv" id="vFirst">4K PNG</span></label><div class="sinfo"><div class="shead"><span class="st miss" id="st-first">Missing</span><b>First Frame</b><button type="button" class="tip" aria-label="How to: first frame" data-tip="Export the first frame of the plate as a PNG at 4K (3840 px wide) from your comp or edit, not a screenshot. Add it here to check it, then pick the same file on Plates & Refs so Higgsfield receives it. You can also press Edit on any result to use it.">i</button></div><small id="d-first"></small><button type="button" class="btn sm" data-an-in="first" hidden style="margin-top:6px;min-height:28px;padding:2px 10px;font-size:12px;width:fit-content;justify-self:start;align-self:flex-start">Upload for Analysis</button></div></li>
           <li class="srow"><label class="slot" id="sTarget"><input type="file" accept="image/*" id="fTarget" hidden><span class="sk">Upload</span><span class="sv" id="vTarget">Look frame</span></label><div class="sinfo"><div class="shead"><span class="st miss" id="st-target">Missing</span><b>Target look</b><button type="button" class="tip" aria-label="How to: target look" data-tip="The look you are aiming for: a reference frame, concept or grade. Or describe it in words, or paste a reference prompt in the box below. Claude turns it into prompt language. Optional for prompt-only edits; needed for Object replacement.">i</button></div><small id="d-target"></small><button type="button" class="btn sm" data-an-in="target" hidden style="margin-top:6px;min-height:28px;padding:2px 10px;font-size:12px;width:fit-content;justify-self:start;align-self:flex-start">Upload for Analysis</button></div></li>
           <li class="srow"><label class="slot" id="sPlate"><input type="file" accept="video/*" id="fPlate" hidden><span class="sk">Upload</span><span class="sv" id="vPlate">1080p max</span></label><div class="sinfo"><div class="shead"><span class="st miss" id="st-plate">Missing</span><b>Video plate</b><button type="button" class="tip" aria-label="How to: video plate" data-tip="An H.264 or MP4 proxy, 1080p max. Its first frame must match the first frame PNG exactly: same in-point, crop and reformat. Large ProRes plates go on Frame.io; pick them on Plates & Refs.">i</button></div><small id="d-plate"></small><button type="button" class="btn sm" data-an-in="plate" hidden style="margin-top:6px;min-height:28px;padding:2px 10px;font-size:12px;width:fit-content;justify-self:start;align-self:flex-start">Upload for Analysis</button></div></li>
           <li class="srow"><label class="slot" id="sMarkup"><input type="file" accept="image/*" id="fMarkup" hidden><span class="sk">Upload</span><span class="sv" id="vMarkup">Orange pen</span></label><div class="sinfo"><div class="shead"><span class="st miss" id="st-markup">Missing</span><b>Markup</b><button type="button" class="tip" aria-label="How to: markup" data-tip="A Frame.io frame with orange pen notes, exported with the drawing visible. Circle means change, arrow means move or direction, X means remove. Optional.">i</button></div><small id="d-markup"></small></div></li>
@@ -649,7 +649,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 40px
         <div class="status" id="upHelp" hidden style="background:rgba(255,77,46,.08);border:1px solid var(--line);border-radius:10px;padding:10px 12px"></div>
         <label for="gLook" hidden>Target look in words (optional)</label>
         <textarea id="gLook" hidden rows="2" placeholder="Target look in words, or paste a reference prompt to reverse engineer" aria-label="Target look"></textarea>
-        <div class="row"><a class="btn sm" href="#assets">Pick plates and refs from Frame.io</a><span class="sub">Files from your computer are checked here and sent to GenAI Studio through Jason WIP on Frame.io. You can also pick files there, or use Edit on a result.</span></div>
+        <div class="row"><a class="btn sm" href="#assets">Pick plates and refs from Frame.io</a><span class="sub">Files from your computer are checked here and sent to Higgsfield through Jason WIP on Frame.io. You can also pick files there, or use Edit on a result.</span></div>
         <div class="hfm" id="hfMedia"></div>
         </div>
       </section>
@@ -688,7 +688,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 40px
 </section>
 
 <section class="view" id="v-training">
-  <div class="hero-hf"><div><h1>Training</h1><div class="sub" id="trainHead"></div></div><a class="btn" href="#generator">Open GenAI Studio</a></div>
+  <div class="hero-hf"><div><h1>Training</h1><div class="sub" id="trainHead"></div></div><a class="btn" href="#generator">Open Higgsfield</a></div>
   <div class="card" style="margin-top:20px"><div id="trainList"></div></div>
 </section>
 <section class="view" id="v-qc">
@@ -705,7 +705,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 40px
       <div class="qcin">
         <div class="qcslot"><b>A · result / comp</b><div class="row"><label class="btn sm" style="cursor:pointer">Upload<input type="file" id="aobA" accept="image/*,video/*" hidden></label><button class="btn sm xbtn" type="button" data-qcx="aobA" aria-label="Clear A" title="Clear A">×</button><button class="btn sm" type="button" data-fromviewer="A">Use viewer frame</button></div><span class="sub" id="aobAName">Nothing loaded</span></div>
         <div class="qcslot"><b>B · original plate</b><div class="row"><label class="btn sm" style="cursor:pointer">Upload<input type="file" id="aobB" accept="image/*,video/*" hidden></label><button class="btn sm xbtn" type="button" data-qcx="aobB" aria-label="Clear B" title="Clear B">×</button><button class="btn sm" type="button" data-fromviewer="B">Use viewer frame</button></div><span class="sub" id="aobBName">Nothing loaded</span></div>
-        <div class="qcslot" id="aobFrameBox" hidden><b>Frame</b><input type="range" id="aobFrame" min="0" max="0" value="0"><span class="sub" id="aobFrameTxt">frame 0000 (uses the FPS set in GenAI Studio)</span></div>
+        <div class="qcslot" id="aobFrameBox" hidden><b>Frame</b><input type="range" id="aobFrame" min="0" max="0" value="0"><span class="sub" id="aobFrameTxt">frame 0000 (uses the FPS set in Higgsfield)</span></div>
       </div>
       <div class="row" style="gap:10px;margin:12px 0">
         <div class="seg2" role="group" aria-label="Compare mode"><button type="button" data-aob="wipe" aria-pressed="true">Wipe</button><button type="button" data-aob="side" aria-pressed="false">Side by side</button><button type="button" data-aob="diff" aria-pressed="false">Difference</button><button type="button" data-aob="map" aria-pressed="false">Same / different</button><button type="button" data-aob="flick" aria-pressed="false">Flicker A/B</button></div>
@@ -744,13 +744,13 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 40px
 </section>
 
 <section class="view" id="v-assets">
-  <div class="hero-hf"><div><h1>Plates &amp; Refs</h1><div class="sub">Browse Frame.io and send plates, first frames, targets and markup to GenAI Studio.</div></div><a class="btn" href="#generator">Back to GenAI Studio</a></div>
+  <div class="hero-hf"><div><h1>Plates &amp; Refs</h1><div class="sub">Browse Frame.io and send plates, first frames, targets and markup to Higgsfield.</div></div><a class="btn" href="#generator">Back to Higgsfield</a></div>
   <div class="card" style="margin-top:20px">
         <div class="fio" style="border:0;padding:0;background:none">
           <div class="row"><b class="grow">Frame.io</b><input id="fioLink" placeholder="Paste a Frame.io link" style="flex:1;min-width:180px" aria-label="Frame.io link"><button class="btn sm" type="button" id="fioGo">Open</button><button class="btn sm xbtn" type="button" id="fioLinkX" aria-label="Clear the Frame.io link" title="Clear the link and go back to Jason WIP">×</button></div>
           <div class="crumbs" id="fioCrumbs"></div>
           <ul class="fiol" id="fioList"></ul>
-          <div class="status" id="fioStatus">Browse Katie Greaves › Jason WIP. Picking a file sends it to GenAI Studio.</div>
+          <div class="status" id="fioStatus">Browse Katie Greaves › Jason WIP. Picking a file sends it to Higgsfield.</div>
         </div>
     <div class="hfm" id="hfMedia2" style="margin-top:12px"></div>
   </div>
@@ -801,7 +801,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 40px
         <h2>Team sharing</h2>
         <label class="row" style="margin-top:12px;color:var(--ink);font-size:16px"><input type="checkbox" id="tmShared" style="width:22px;min-height:22px"> Share my connections with the team</label>
         <label class="row" style="color:var(--ink);font-size:16px"><input type="checkbox" id="tmAuto" style="width:22px;min-height:22px"> Run team requests automatically while this page is open</label>
-        <div class="status" id="tmStatus">When on, artists without their own GenAI Studio, Slack or Google connection use yours: this page refreshes their copy every 2 minutes and runs their requests from your accounts. It only runs while an admin has this page open.</div>
+        <div class="status" id="tmStatus">When on, artists without their own Higgsfield, Slack or Google connection use yours: this page refreshes their copy every 2 minutes and runs their requests from your accounts. It only runs while an admin has this page open.</div>
         <div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="tmSyncNow">Refresh team copy now</button></div>
         <h3 style="margin:18px 0 6px">Training</h3>
         <label class="row" style="color:var(--ink);font-size:16px"><input type="checkbox" id="tmTrain" style="width:22px;min-height:22px"> Require training: artists must complete every workflow task before Generate unlocks</label>
@@ -816,13 +816,13 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 40px
   </div>
   <div class="card" style="margin-top:20px" id="beCard">
     <div class="row"><h2 class="grow">Backends</h2><span class="sub" id="beActive"></span></div>
-    <p class="sub">Choose which service runs GenAI Studio generations for everyone. The switch applies to the whole team.</p>
+    <p class="sub">Choose which service runs Studio generations for everyone. The switch applies to the whole team.</p>
     <div id="beList"></div>
     <div class="status" id="beStatus" role="status"></div>
   </div>
   <div class="card" style="margin-top:20px" id="wfOnCard">
     <div class="row"><h2 class="grow">Workflows on / off</h2><span class="sub" id="wfOnCount"></span></div>
-    <p class="sub">Turned-off workflows disappear from GenAI Studio, Training and the prompt suggestions for everyone. Admin-only workflows stay admin-only when on.</p>
+    <p class="sub">Turned-off workflows disappear from the Studio, Training and the prompt suggestions for everyone. Admin-only workflows stay admin-only when on.</p>
     <div id="wfOnList" class="row" style="flex-wrap:wrap;gap:8px 18px"></div>
     <div class="status" id="wfOnStatus" role="status"></div>
   </div>
@@ -881,7 +881,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 40px
 </section>
 </main>
 
-<footer>MARZ GenAI · Artist Platform v1</footer>
+<footer>MARZ GenAI · GenAI Studio v1</footer>
 
 <script src="/marz-shim.js"></script>
 <script>
@@ -954,7 +954,7 @@ const mcpx={ async callTool(server,tool,input,_inq){
   }
   throw {code:'unavailable',message:SVL(server)+' is not connected.'};
 }};
-const SVL=sv=>sv==='Higgsfield'?'GenAI Studio':sv;
+const SVL=sv=>sv;
 const rcNeeded=e=>{ const t=String((e?.code||'')+' '+(e?.message||'')+' '+(e?.text||'')); return /server_not_connected|not_connected|unauthori[sz]ed|\b401\b|expired|re-?auth|sign ?in again|invalid[_ ]token|token.*(revoked|invalid)|authenticate/i.test(t); };
 let rcLast={}; let rcServer='';
 function rcShow(server,e){ const now=Date.now(); if(now-(rcLast[server]||0)<60000) return; rcLast[server]=now; rcServer=server; const name=SVL(server);
@@ -976,7 +976,7 @@ const SUGGEST = ['What are the client notes on SH001?','Set up a BG replacement 
 function renderChat(){
   const log = $('log');
   if (!chat.length){
-    log.innerHTML = `<div class="empty"><h2>What are we making?</h2><div>Ask about the Katie Greaves shots, notes, workflows, models, prompting or the pipeline. I can also set up GenAI Studio for you: pick the workflow and model and load files from Frame.io or past generations</div><div class="chips">${SUGGEST.map(s=>`<button type="button" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`;
+    log.innerHTML = `<div class="empty"><h2>What are we making?</h2><div>Ask about the Katie Greaves shots, notes, workflows, models, prompting or the pipeline. I can also set up the Studio for you: pick the workflow and model and load files from Frame.io or past generations</div><div class="chips">${SUGGEST.map(s=>`<button type="button" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`;
     return;
   }
   log.innerHTML = chat.map((m,i)=>`<div class="msg ${m.role==='user'?'user':m.role==='note'?'note':'assistant'}">${esc(m.content)}${m.role==='assistant'&&m.content&&m.content!=='Thinking…'&&!(busy&&i===chat.length-1)?`<div style="margin-top:6px"><button class="btn sm" type="button" data-savenote="${i}" style="min-height:28px;padding:3px 10px;font-size:12px">Save to notes</button></div>`:''}</div>`).join('');
@@ -984,7 +984,7 @@ function renderChat(){
 }
 $('log').addEventListener('click', e=>{ const b=e.target.closest('[data-s]'); if(b){ $('prompt').value=b.dataset.s; send(); }});
 
-const SYSTEM = `You are the MARZ GenAI studio assistant inside the MARZ Artist Platform, for the MARZ GenAI team (the admin is the GenAI EP at MARZ; always say "the admin", never a person's name, when you mean whoever runs the platform) and its artists on the Fox "Katie Greaves" project.
+const SYSTEM = `You are the MARZ GenAI studio assistant inside the MARZ GenAI Studio, for the MARZ GenAI team (the admin is the GenAI EP at MARZ; always say "the admin", never a person's name, when you mean whoever runs the platform) and its artists on the Fox "Katie Greaves" project.
 SCOPE. Help only with: this project (shots, notes, schedule, deliveries, the Frame.io plates and refs), GenAI workflows (BG replacement, object replacement, relight / day for night, set extension, image edit, first frame to video, A over B comp, QC, color), models and settings (Nano Banana 2.1, Kling 4.0 / 3.0 / 2.6, Genjutsu, Seedance), prompting technique, the production pipeline (script > storyboard > greybox > look dev > first frames > video > edit, QC gates, color with the show LUT and the colorist), and running the studio on this page.
 If a request is outside that scope (general knowledge, personal topics, coding unrelated to this pipeline, other clients or projects, anything else), do not answer it. Reply in one short sentence that this assistant is for the project and GenAI workflow, then suggest one related thing they could ask instead.
 TEACH. Encourage good questions. When you answer, give the technique and why it works, with a concrete example prompt where useful, so artists learn the craft. Be concise and practical, in plain production language.
@@ -1004,11 +1004,11 @@ const tools = [
    execute:async i=>{ if(!/^\d{4}-\d{2}-\d{2}$/.test(i.date)) throw new Error('date must be YYYY-MM-DD'); return await addMilestone(i.title,i.date,i.project); }},
   {name:'get_shot_notes', description:'Client, production and color notes for a shot (e.g. "001" or "SH001"), from the shot tracker, the platform and QC reports. Each note says whether it is GENERAL for the shot or SPECIFIC to one file name.', inputSchema:{type:'object',properties:{shot:{type:'string'}},required:['shot']},
    execute:i=>{ const sh=(String(i.shot).match(/\d{3}/)||[''])[0]; if(!sh) throw new Error('give a shot number like 001'); return collectNotes(sh).map(n=>({type:n.kind,scope:n.scope==='gen'?'general':'specific',file:n.full||null,source:n.src,from:n.from||'',note:n.text.slice(0,1500)})); }},
-  {name:'get_studio_state', description:'What is set up in GenAI Studio right now: workflow, model, lighting mode, loaded inputs, prompt and change notes.', inputSchema:{type:'object',properties:{}},
-   execute:()=>({workflow:wf.label, model:curModel().label, lighting:LIGHT_WF.includes(wf.id)?(lightMode==='plate'?'match the plate (default)':'match the reference'):'n/a', inputs:Object.fromEntries(['first','target','plate','markup'].map(k=>[k, hfSel[k]?hfSel[k].l+' (in GenAI Studio)':files[k]?files[k].name+' (local file)':null])), prompt:$('gPrompt').value, change:$('gChange').value, workflows:wfList().map(w=>w.label), models:allModels().map(m=>m.label)})},
+  {name:'get_studio_state', description:'What is set up in the Studio right now: workflow, model, lighting mode, loaded inputs, prompt and change notes.', inputSchema:{type:'object',properties:{}},
+   execute:()=>({workflow:wf.label, model:curModel().label, lighting:LIGHT_WF.includes(wf.id)?(lightMode==='plate'?'match the plate (default)':'match the reference'):'n/a', inputs:Object.fromEntries(['first','target','plate','markup'].map(k=>[k, hfSel[k]?hfSel[k].l+' (in Higgsfield)':files[k]?files[k].name+' (local file)':null])), prompt:$('gPrompt').value, change:$('gChange').value, workflows:wfList().map(w=>w.label), models:allModels().map(m=>m.label)})},
   {name:'get_best_practices', description:'MARZ best-practice rules and prompt templates for a workflow (from the platform tracker).', inputSchema:{type:'object',properties:{workflow:{type:'string'}}},
    execute:i=>{ const w=wfFind(i.workflow)||wf; return {workflow:w.label, rules:kb.practices.filter(r=>r.Workflow==='All'||r.Workflow===w.tpl).map(r=>r.Rule), templates:kb.templates.filter(t=>t.Workflow===w.tpl).map(t=>({model:t.Model,template:t.Template,notes:t.Notes}))}; }},
-  {name:'load_workflow', description:'Set up GenAI Studio: pick the workflow, and optionally the model, the lighting mode (plate or reference) and the prompt / change notes. Opens the studio page. Never generates.', inputSchema:{type:'object',properties:{workflow:{type:'string',description:'e.g. BG replacement, Object replacement, Relight / day for night, Set extension, Image edit, First frame to video, Text to image'},model:{type:'string',description:'e.g. Nano Banana 2.1, Kling 4.0'},lighting:{type:'string',enum:['plate','reference']},prompt:{type:'string'},change:{type:'string'}},required:['workflow']},
+  {name:'load_workflow', description:'Set up the Studio: pick the workflow, and optionally the model, the lighting mode (plate or reference) and the prompt / change notes. Opens the studio page. Never generates.', inputSchema:{type:'object',properties:{workflow:{type:'string',description:'e.g. BG replacement, Object replacement, Relight / day for night, Set extension, Image edit, First frame to video, Text to image'},model:{type:'string',description:'e.g. Nano Banana 2.1, Kling 4.0'},lighting:{type:'string',enum:['plate','reference']},prompt:{type:'string'},change:{type:'string'}},required:['workflow']},
    execute:i=>{ const w=wfFind(i.workflow); if(!w) throw new Error('unknown workflow; options: '+wfList().map(x=>x.label).join(', '));
      wf=w; renderWf(); renderSupply(); applyRoute();
      if(i.model){ const m=allModels().find(x=>x.label.toLowerCase().includes(String(i.model).toLowerCase())||x.id===i.model); if(m){ setKind(m.kind); $('gModel').value=m.id; setModel(); } }
@@ -1019,12 +1019,12 @@ const tools = [
      return {ok:true, workflow:wf.label, model:curModel().label, note:'The artist reviews and presses Generate.'}; }},
   {name:'list_frameio', description:'List images, videos and folders in a Frame.io folder of the Katie Greaves project (default: Jason WIP). Returns ids to load.', inputSchema:{type:'object',properties:{folder_id:{type:'string'}}},
    execute:async i=>{ const res=await fioFresh({action:'list_folder_children',folder_id:i.folder_id||FIO_HOME.id,sort:'updated_at_desc'}); return (res?.items||[]).filter(x=>x.type==='folder'||/^(image|video)\//.test(x.media_type||'')).slice(0,60).map(x=>({id:x.id,name:x.name,type:x.type==='folder'?'folder':(/^video/.test(x.media_type)?'video':'image')})); }},
-  {name:'load_frameio_file', description:'Load a Frame.io file into a GenAI Studio input slot: first (first frame / image to edit), target (target look or object), plate (video plate), markup.', inputSchema:{type:'object',properties:{file_id:{type:'string'},slot:{type:'string',enum:['first','target','plate','markup']}},required:['file_id','slot']},
+  {name:'load_frameio_file', description:'Load a Frame.io file into a Higgsfield input slot: first (first frame / image to edit), target (target look or object), plate (video plate), markup.', inputSchema:{type:'object',properties:{file_id:{type:'string'},slot:{type:'string',enum:['first','target','plate','markup']}},required:['file_id','slot']},
    execute:async i=>{ if(!UUID.test(i.file_id)) throw new Error('file_id must be a Frame.io id from list_frameio'); await pickFromFrame(i.file_id,i.slot,null); location.hash='#generator'; if(!hfSel[i.slot]) throw new Error($('fioStatus')?.textContent||'could not load it'); return {ok:true,slot:i.slot,file:hfSel[i.slot].l}; }},
-  {name:'load_generation', description:'Load a past GenAI Studio generation into an input slot (default: the newest).', inputSchema:{type:'object',properties:{generation_id:{type:'string'},slot:{type:'string',enum:['first','target','plate','markup']}},required:['slot']},
-   execute:i=>{ const g=i.generation_id?genOf(i.generation_id):gens.find(x=>!/fail|run|queue|progress/i.test(String(x.status||''))); if(!g) throw new Error('generation not found; open GenAI Studio so generations load');
+  {name:'load_generation', description:'Load a past Higgsfield generation into an input slot (default: the newest).', inputSchema:{type:'object',properties:{generation_id:{type:'string'},slot:{type:'string',enum:['first','target','plate','markup']}},required:['slot']},
+   execute:i=>{ const g=i.generation_id?genOf(i.generation_id):gens.find(x=>!/fail|run|queue|progress/i.test(String(x.status||''))); if(!g) throw new Error('generation not found; open Higgsfield so generations load');
      const t=/video/.test(g.type||'')?'video':'image'; hfSel[i.slot]={id:g.id,t,l:(MODEL_NAMES[g.model]||g.model||'Generation')+' · '+String(g.id).slice(0,8)}; renderHfSel(); renderSupply(); lastSig=''; location.hash='#generator'; return {ok:true,slot:i.slot,generation:hfSel[i.slot].l}; }},
-  {name:'list_generations', description:'Recent GenAI Studio generations (id, model, type, prompt).', inputSchema:{type:'object',properties:{}},
+  {name:'list_generations', description:'Recent Higgsfield generations (id, model, type, prompt).', inputSchema:{type:'object',properties:{}},
    execute:()=>gens.slice(0,20).map(g=>({id:g.id,model:MODEL_NAMES[g.model]||g.model,type:/video/.test(g.type||'')?'video':'image',status:g.status||'',prompt:String(g.params?.prompt||g.prompt||'').slice(0,160)}))},
   {name:'open_page', description:'Open a page of the platform.', inputSchema:{type:'object',properties:{page:{type:'string',enum:['main','studio','qc','plates','slack']}},required:['page']},
    execute:i=>{ location.hash='#'+({studio:'generator',plates:'assets'}[i.page]||i.page); return {ok:true}; }},
@@ -1118,7 +1118,7 @@ $('linkForm').addEventListener('submit', e=>{
 async function addMilestone(title,date,project){
   // goes straight into the shot tracker's Schedule tab, so the calendar, the chat and the tracker stay one list
   const nums=meetings.map(m=>Number(String(m.id||'').replace(/\D/g,''))).filter(Boolean); const id='SCH-'+String((nums.length?Math.max(...nums):0)+1).padStart(2,'0');
-  const who=myEmail||'platform'; const row=[id,String(project||'Platform'),String(title),'',String(date),String(date),'Planned','Added from the MARZ Artist Platform by '+who+' on '+ymd(new Date())];
+  const who=myEmail||'platform'; const row=[id,String(project||'Platform'),String(title),'',String(date),String(date),'Planned','Added from the MARZ GenAI Studio by '+who+' on '+ymd(new Date())];
   try{
     if(!trackerLastRow) throw new Error('the tracker schedule has not loaded yet');
     if(!mcp || missing['Google Sheets']) throw new Error('writing to the tracker needs your own Google Sheets connection');
@@ -1211,7 +1211,7 @@ function allUrls(o,depth=0,out=[],key=''){ if(depth>6||o==null) return out; if(t
 function bestUrl(o){ const L=allUrls(o); if(!L.length) return ''; const score=x=>(/raw|original|full|url$/i.test(x.k)?2:0)+(/\/hf_\d{8}_/.test(x.u)?4:0)-(/min|thumb|preview|small|low/i.test(x.k+x.u)?3:0); L.sort((a,b)=>score(b)-score(a)); return L[0].u; }
 function deepCredits(o,depth=0){ if(depth>5||!o||typeof o!=='object') return null; for(const [k,v] of Object.entries(o)){ if(/credit|balance/i.test(k) && (typeof v==='number'||/^\d+(\.\d+)?$/.test(String(v)))) return Number(v); } for(const v of Object.values(o)){ const n=deepCredits(v,depth+1); if(n!=null) return n; } return null; }
 /* ---------- higgsfield ---------- */
-/* model menu: label, GenAI Studio id, resolution options [label, params], aspects, durations */
+/* model menu: label, Higgsfield id, resolution options [label, params], aspects, durations */
 const MODELS = {
   image:[
     {id:'nano_banana_2_1', label:'Nano Banana 2.1', res:[['2K',{resolution:'2k'}],['4K',{resolution:'4k'}]], ar:['auto','16:9','9:16','1:1','4:3','3:2','21:9','4:5'], dur:null},
@@ -1243,14 +1243,14 @@ setKind('image');
 
 function pickNum(p){ if(!p||typeof p!=='object') return null; for(const k of ['credits','balance','available_credits','credit_balance']) if(p[k]!=null && typeof p[k]!=='object') return p[k]; for(const v of Object.values(p)) if(v&&typeof v==='object'){ const n=pickNum(v); if(n!=null) return n; } return null; }
 async function loadBalance(){
-  if(!canCall()){ $('miniStatus').textContent='GenAI Studio appears when its connector is available on claude.ai.'; return; }
+  if(!canCall()){ $('miniStatus').textContent='Higgsfield appears when its connector is available on claude.ai.'; return; }
   try{
     const r = await mcpx.callTool('Higgsfield','balance',{}); const p=r?.payload ?? r;
     const n = pickNum(p) ?? deepCredits(p) ?? (typeof p==='string' ? (()=>{ const m=p.match(/credits?\D{0,20}([\d,.]+)/i); return m?Number(m[1].replace(/,/g,'')):null; })() : null); const plan = p?.plan?.name || p?.plan || p?.subscription?.plan || '';
     for(const id of ['miniCredits','hfCredits']){ const el=$(id); el.textContent = n==null?'—':Number(n).toLocaleString(); const s=document.createElement('small'); s.textContent=' credits'; el.append(s); }
     for(const id of ['miniPlan','hfPlan']) $(id).textContent = typeof plan==='string'?plan:'';
     $('miniStatus').textContent=(r?.cached?'Team connection · ':'Connected · ')+new Date(r?.storedAt||Date.now()).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
-  }catch(err){ $('miniStatus').textContent='GenAI Studio: '+(err?.code==='server_not_connected'?'not connected':err?.message||'unavailable'); $('miniStatus').className='status err'; }
+  }catch(err){ $('miniStatus').textContent='Higgsfield: '+(err?.code==='server_not_connected'?'not connected':err?.message||'unavailable'); $('miniStatus').className='status err'; }
 }
 
 let gens=[], gensCursor=null, gensBusy=false;
@@ -1301,7 +1301,7 @@ async function mergeOwnJobs(){
 }
 function renderGens(){ $('gens').innerHTML = gens.map(tile).join(''); if(lbGen) markOn(lbGen.id,true); }
 async function loadGens(more){
-  if(!canCall()){ $('gensStatus').textContent='Connect GenAI Studio on claude.ai to see generations.'; return; }
+  if(!canCall()){ $('gensStatus').textContent='Connect Higgsfield on claude.ai to see generations.'; return; }
   if(gensBusy || (more && !gensCursor)) return;
   gensBusy=true; gensLoaded=true; $('gensStatus').textContent='Loading…'; $('gensStatus').className='status';
   try{
@@ -1312,7 +1312,7 @@ async function loadGens(more){
     if(!more) await mergeOwnJobs();
     renderGens(); if(typeof renderHist==='function') renderHist(); setTimeout(loadThumbs,50);
     $('gensStatus').textContent = !gens.length ? 'No generations yet. Start one below.' : gensCursor ? gens.length+' shown · scroll for more · click a tile to open it' : gens.length+' shown · that is everything';
-  }catch(err){ $('gensStatus').textContent='GenAI Studio: '+(err?.message||'unavailable'); $('gensStatus').className='status err'; }
+  }catch(err){ $('gensStatus').textContent='Higgsfield: '+(err?.message||'unavailable'); $('gensStatus').className='status err'; }
   gensBusy=false;
 }
 $('gwin').addEventListener('scroll',()=>{ const w=$('gwin'); if(w.scrollHeight-w.scrollTop-w.clientHeight<200 || (w.scrollWidth>w.clientWidth+10 && w.scrollWidth-w.scrollLeft-w.clientWidth<400)) loadGens(true); });
@@ -1347,7 +1347,7 @@ async function saveHist(kindLabel, extra){ if(!db){ $('histStatus').textContent=
 $('genForm').addEventListener('submit', async e=>{
   e.preventDefault();
   $('genStatus').textContent='Preparing…'; $('genStatus').className='status';
-  if(!canCall()){ $('genStatus').textContent='GenAI Studio connector unavailable.'; $('genStatus').className='status err'; return; }
+  if(!canCall()){ $('genStatus').textContent='Higgsfield connector unavailable.'; $('genStatus').className='status err'; return; }
   if(trainLocked()){ $('genStatus').innerHTML='Training comes first: '+trainDone()+' of '+trainTotal()+' workflow tasks are complete. <a href="#training">Open Training</a>'; $('genStatus').className='status err'; return; }
   const m=curModel(); if(LIGHT_WF.includes(wf.id) && $('gPrompt').value.trim() && !/^Lighting:/mi.test($('gPrompt').value)){ applyLightLine(); } const prompt=fullPrompt(); if(!$('gPrompt').value.trim()){ $('genStatus').textContent='Write or pick a prompt first.'; $('genStatus').className='status err'; $('gPrompt').focus(); return; }
   const chk=needCheck(m); if(chk.block){ $('genStatus').textContent=chk.block; $('genStatus').className='status err'; return; }
@@ -1358,16 +1358,16 @@ $('genForm').addEventListener('submit', async e=>{
   if(m.ar) params.aspect_ratio=$('gAR').value;
   if(m.dur) params.duration = Number($('gDur').value);
   const medias=buildMedias(m); if(medias.length) params.medias=medias;
-  if(medias.some(x=>!UUID.test(x.value))){ $('genStatus').textContent='One of the inputs has no valid GenAI Studio id. Remove it and load it again.'; $('genStatus').className='status err'; return; }
+  if(medias.some(x=>!UUID.test(x.value))){ $('genStatus').textContent='One of the inputs has no valid Higgsfield id. Remove it and load it again.'; $('genStatus').className='status err'; return; }
   $('genBtn').disabled=true; $('genStatus').textContent='Submitting to '+m.label+'…'; $('genStatus').className='status';
   try{
-    const r = await mcpx.callTool('Higgsfield', kind==='video'?'generate_video':'generate_image', {params, context:'Generation from the MARZ Artist Platform bay ('+wf.label+')'});
-    if(r?.queued){ logAct('generate',{wf:wf.label,model:m.id,prompt,queued:true}); saveHist('Queued',{queueId:r.payload.queueId}); $('genStatus').textContent='Sent to the team queue. It runs from the admin\u2019s GenAI Studio account and shows up in the window once it renders.'; $('genStatus').className='status'; $('genBtn').disabled=false; return; }
+    const r = await mcpx.callTool('Higgsfield', kind==='video'?'generate_video':'generate_image', {params, context:'Generation from the MARZ GenAI Studio bay ('+wf.label+')'});
+    if(r?.queued){ logAct('generate',{wf:wf.label,model:m.id,prompt,queued:true}); saveHist('Queued',{queueId:r.payload.queueId}); $('genStatus').textContent='Sent to the team queue. It runs from the admin\u2019s Higgsfield account and shows up in the window once it renders.'; $('genStatus').className='status'; $('genBtn').disabled=false; return; }
     const p=unwrapP(r); const j=findArr(p,['jobs','items','generations'])[0];
     const txt=typeof p==='string'?p:JSON.stringify(p||'');
     lastJob = String(j?.id || p?.job_id || p?.id || (txt.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/)||[''])[0] || '');
     if(!lastJob || /unlim_choice|recovery_tool|error|reject|insufficient|not enough|invalid/i.test(txt) && !/job/i.test(txt)){
-      $('genStatus').textContent='GenAI Studio did not start a job. It answered: '+txt.replace(/\s+/g,' ').slice(0,400); $('genStatus').className='status err';
+      $('genStatus').textContent='Higgsfield did not start a job. It answered: '+txt.replace(/\s+/g,' ').slice(0,400); $('genStatus').className='status err';
       logAct('generate_fail',{wf:wf.label,model:m.id,prompt,detail:txt.slice(0,300)}); $('genBtn').disabled=false; return; }
     if(lastJob) $('lgLink').value=lastJob;
     saveHist('Generated',{jobId:lastJob,shot:shotFromInputs(),medias:medias.map(x=>x.role+':'+x.value)}); logAct('generate',{wf:wf.label,model:m.id,prompt,jobId:lastJob,detail:medias.length+' refs'});
@@ -1431,7 +1431,7 @@ async function loadThumbs(){
   try{
     const done=gens.filter(g=>/complet|succe|finish/i.test(String(g.status||'completed')));
     const need=done.filter(g=>g.id && !thumbs[g.id] && SAFE_URL.test(urlOf(g)));
-    if(done.length && !done.some(g=>urlOf(g))) setThumbNote('Result files were not included in the list GenAI Studio sent ('+Object.keys(done[0]||{}).slice(0,8).join(', ')+').');
+    if(done.length && !done.some(g=>urlOf(g))) setThumbNote('Result files were not included in the list Higgsfield sent ('+Object.keys(done[0]||{}).slice(0,8).join(', ')+').');
     if(db) await Promise.all(need.map(async g=>{ try{ const x=await db.collection('thumbs').doc(g.id).get(); const d=x&&(typeof x.data==='function'?x.data():x); if(d?.src && d.v>=2) thumbs[g.id]=d.src; }catch{} }));
     renderGens();
     const todo=need.filter(g=>!thumbs[g.id]).slice(0,24);
@@ -1440,7 +1440,7 @@ async function loadThumbs(){
       setThumbNote('Making quick previews… '+made+' of '+todo.length);
       const batch=todo.slice(i,i+12).map(g=>({id:g.id,url:urlOf(g),video:/video/.test(g.type||'')}));
       try{ await quickThumbs(batch,(id,src)=>{ thumbs[id]=src; made++; if(db) db.collection('thumbs').doc(id).set({src,v:3,ts:Date.now()}).catch(()=>{}); renderGens(); if(lbGen?.id===id && !lbBlob && !$('vwImg').src.startsWith('data:')) $('vwImg').src=src; setThumbNote('Making quick previews… '+made+' of '+todo.length); }); }
-      catch(e){ setThumbNote('Previews unavailable: '+(e?.code==='not_granted'?'allow GenAI Studio’s media sandbox when the page asks, then reload':(e?.message||e?.code||'error'))); break; }
+      catch(e){ setThumbNote('Previews unavailable: '+(e?.code==='not_granted'?'allow Higgsfield’s media sandbox when the page asks, then reload':(e?.message||e?.code||'error'))); break; }
     }
     if(!made && todo.length) setThumbNote('Previews did not come back. Press Refresh to try again.');
     if(made) setThumbNote('');
@@ -1669,28 +1669,28 @@ function renderSupply(){
   const L=[]; const fm=meta.first, pm=meta.plate, needPlate = wf.id!=='ff' && wf.id!=='edit' && wf.id!=='free' && !wf.id.startsWith('depth') && (kind==='video' || !!files.plate || hfSel.plate?.t==='video');
   // first frame
   const sf=stillRef();
-  if(!files.first && sf){ const mm=sf.meta||{}; const bad=[]; if(mm.format && !/png/i.test(mm.format)) bad.push('save as PNG'); if(mm.w && mm.w<3840) bad.push('it is '+mm.w+'×'+mm.h+', export at 4K (3840 px wide)'); L.push([bad.length?'fix':'ready','First frame', bad.length?bad.join('; ')+'.':(sf.l+(mm.w?' · '+mm.w+'×'+mm.h:'')+' · in GenAI Studio')]); }
+  if(!files.first && sf){ const mm=sf.meta||{}; const bad=[]; if(mm.format && !/png/i.test(mm.format)) bad.push('save as PNG'); if(mm.w && mm.w<3840) bad.push('it is '+mm.w+'×'+mm.h+', export at 4K (3840 px wide)'); L.push([bad.length?'fix':'ready','First frame', bad.length?bad.join('; ')+'.':(sf.l+(mm.w?' · '+mm.w+'×'+mm.h:'')+' · in Higgsfield')]); }
   else if(!files.first) L.push(['miss','First Frame','4K PNG, 3840 px wide. Upload it from your computer, pick it on Plates & Refs, or use Edit on a result.']);
   else if(fm?.err) L.push(['fix','First frame','Could not read this image.']);
-  else { const bad=[];  if(!fm.png) bad.push('save as PNG'); if(fm.w<3840) bad.push('it is '+fm.w+'×'+fm.h+', export at 4K (3840 px wide)'); L.push([bad.length?'fix':'ready','First frame', (bad.length?bad.join('; ')+'.':fm.w+'×'+fm.h+' PNG')+(sf?' · in GenAI Studio':'')]); }
+  else { const bad=[];  if(!fm.png) bad.push('save as PNG'); if(fm.w<3840) bad.push('it is '+fm.w+'×'+fm.h+', export at 4K (3840 px wide)'); L.push([bad.length?'fix':'ready','First frame', (bad.length?bad.join('; ')+'.':fm.w+'×'+fm.h+' PNG')+(sf?' · in Higgsfield':'')]); }
   // target look
   const look=$('gLook').value.trim();
-  L.push([files.target||hfSel.target||look?'ready':(wf.id==='obj'?'miss':'opt'),'Target look', hfSel.target? (hfSel.target.l+' · in GenAI Studio') : files.target? 'Image added. Claude reverse engineers it into the prompt.' : look ? 'Look described in words.' : (wf.id==='obj'?'Add the object to swap in.':'Optional. Add a look frame, or describe the look under What should change.')]);
+  L.push([files.target||hfSel.target||look?'ready':(wf.id==='obj'?'miss':'opt'),'Target look', hfSel.target? (hfSel.target.l+' · in Higgsfield') : files.target? 'Image added. Claude reverse engineers it into the prompt.' : look ? 'Look described in words.' : (wf.id==='obj'?'Add the object to swap in.':'Optional. Add a look frame, or describe the look under What should change.')]);
   // plate
   if(!needPlate) L.push(['opt','Video plate', wf.id==='ff'?'Not needed for first frame to video.':'Only needed for video. This is an image job.']);
   else if(!files.plate && !(hfSel.plate&&hfSel.plate.t==='video')) L.push([wf.id==='free'?'opt':'miss','Video plate','Max 1080p. Its first frame must match the first frame PNG exactly.']);
   else if(files.plate && pm?.err) L.push(['fix','Video plate',pm.err]);
   else if(files.plate && pm){ const bad=[]; if(Math.max(pm.w,pm.h)>1920||Math.min(pm.w,pm.h)>1080) bad.push('it is '+pm.w+'×'+pm.h+', downres to 1080p max'); let m=''; if(pm.match!=null){ const pc=Math.round(pm.match*100); if(pm.match<0.8) bad.push('first frame does not match the first frame PNG ('+pc+'%), check the in-point, crop and reformat'); else if(pm.match<0.92) bad.push('first frame is close but not exact ('+pc+'%), check crop or a one-frame offset'); else m=' · first frame matches ('+pc+'%)'; } else m=' · add the first frame PNG to check the match'; L.push([bad.length?'fix':'ready','Video plate', bad.length?bad.join('; ')+'.':pm.w+'×'+pm.h+m]); }
-  else { const mm=hfSel.plate?.meta||{}; L.push(['ready','Video plate',(hfSel.plate?.l||'Picked')+(mm.proxy?' · imported as the Frame.io H.264 proxy (1080p max)':' · in GenAI Studio')+'. Frame match is checked only for files from your computer.']); }
-  L.push([files.markup||hfSel.markup?'ready':'opt','Markup', hfSel.markup?(hfSel.markup.l+' · in GenAI Studio'):files.markup?'Orange pen notes are read as the change map.':'Optional: a Frame.io frame with orange pen notes.']);
-  ['first','target','plate','markup'].forEach((k,i)=>{ const u=upState[k]; if(!u||!L[i]) return; if(u.err) L[i]=['fix',L[i][1],'Not sent to GenAI Studio: '+u.err+'. Remove it and try again.']; else if(u.wait) L[i]=['opt',L[i][1],'Checked here. To send it to GenAI Studio, drop it into Jason WIP on Frame.io (link below); it is picked up automatically'+(u.note?' · '+u.note:'')+'.']; else L[i]=['opt',L[i][1],'Sending to GenAI Studio… '+(u.note||'')]; });
+  else { const mm=hfSel.plate?.meta||{}; L.push(['ready','Video plate',(hfSel.plate?.l||'Picked')+(mm.proxy?' · imported as the Frame.io H.264 proxy (1080p max)':' · in Higgsfield')+'. Frame match is checked only for files from your computer.']); }
+  L.push([files.markup||hfSel.markup?'ready':'opt','Markup', hfSel.markup?(hfSel.markup.l+' · in Higgsfield'):files.markup?'Orange pen notes are read as the change map.':'Optional: a Frame.io frame with orange pen notes.']);
+  ['first','target','plate','markup'].forEach((k,i)=>{ const u=upState[k]; if(!u||!L[i]) return; if(u.err) L[i]=['fix',L[i][1],'Not sent to Higgsfield: '+u.err+'. Remove it and try again.']; else if(u.wait) L[i]=['opt',L[i][1],'Checked here. To send it to Higgsfield, drop it into Jason WIP on Frame.io (link below); it is picked up automatically'+(u.note?' · '+u.note:'')+'.']; else L[i]=['opt',L[i][1],'Sending to Higgsfield… '+(u.note||'')]; });
   try{ if(typeof nAutoDetect==='function' && shotRows){ nAutoDetect(); const sh=$('nShot').value; if(sh) $('notesCount').textContent=' ('+collectNotes(sh).length+')'; } }catch{}
   const lab={ready:'Ready',fix:'Fix',miss:'Missing',opt:'Optional'};
   try{ if(typeof descRender==='function') descRender(); }catch{}
   document.querySelectorAll('[data-an-in]').forEach(b=>{ const k=b.dataset.anIn; b.hidden=!(files[k]||hfSel[k]); });
   ['first','target','plate','markup'].forEach((k,i)=>{ const [st,,d]=L[i]||['opt','','']; const el=$('st-'+k); if(el){ el.className='st '+st; el.textContent=lab[st]; } const dd=$('d-'+k); if(dd) dd.textContent=d; });
 }
-/* ---------- files from your computer: the page cannot hand bytes to GenAI Studio itself, so they go through Frame.io ---------- */
+/* ---------- files from your computer: the page cannot hand bytes to Higgsfield itself, so they go through Frame.io ---------- */
 const upState={};
 const fioHomeUrl=()=>'https://next.frame.io/project/91e705fd-7505-4c2d-baa1-56d1cfb794a7/'+FIO_HOME.id;
 async function fioFresh(request){
@@ -1703,7 +1703,7 @@ async function fioFresh(request){
   const key=hkey('Frame|read_assets|'+stable(input)); const x=await db.collection('cache').doc(key).get(); const d=x&&(typeof x.data==='function'?x.data():x);
   let p=d?.payload; if(typeof p==='string'){ try{ p=JSON.parse(p); }catch{} } return p?.result||p;
 }
-function renderUpHelp(){ const waiting=Object.entries(upState).filter(([,u])=>u.wait); const el=$('upHelp'); if(!el) return; el.hidden=!waiting.length; if(waiting.length){ el.innerHTML=`Drag ${waiting.map(([,u])=>'<b>'+esc(u.name)+'</b>').join(', ')} into <a href="${fioHomeUrl()}" target="_blank" rel="noopener">Frame.io › Katie Greaves › Jason WIP</a>. The platform watches that folder and sends the file to GenAI Studio as soon as it appears.`; } }
+function renderUpHelp(){ const waiting=Object.entries(upState).filter(([,u])=>u.wait); const el=$('upHelp'); if(!el) return; el.hidden=!waiting.length; if(waiting.length){ el.innerHTML=`Drag ${waiting.map(([,u])=>'<b>'+esc(u.name)+'</b>').join(', ')} into <a href="${fioHomeUrl()}" target="_blank" rel="noopener">Frame.io › Katie Greaves › Jason WIP</a>. The platform watches that folder and sends the file to Higgsfield as soon as it appears.`; } }
 async function uploadLocal(k){
   const f=files[k]; if(!f) return; const tag=f;
   upState[k]={wait:true,name:f.name,t0:Date.now()}; const startSel=hfSel[k]?.id||null; renderSupply(); renderUpHelp();
@@ -1715,7 +1715,7 @@ async function uploadLocal(k){
       const hit=(res?.items||[]).find(x=>x.type!=='folder' && norm(x.name)===norm(f.name));
       if(hit){
         if(hit.status && !/transcoded|ready|complete/i.test(hit.status)){ upState[k]={...upState[k],note:'Frame.io is still processing it'}; renderSupply(); continue; }
-        upState[k]={pct:50,name:f.name,note:'found on Frame.io, sending to GenAI Studio'}; renderSupply(); renderUpHelp();
+        upState[k]={pct:50,name:f.name,note:'found on Frame.io, sending to Higgsfield'}; renderSupply(); renderUpHelp();
         await pickFromFrame(hit.id,k,null);
         if(files[k]!==tag) return;
         if(hfSel[k]){ hfSel[k].meta={...(hfSel[k].meta||{}),local:true}; delete upState[k]; renderSupply(); renderUpHelp(); return; }
@@ -1738,7 +1738,7 @@ function renderHfSel(){
   try{ for(const k of ['first','target','plate','markup']) if(!files[k]) slotView(k); }catch{}
   const LB={first:'First frame',target:'Target',plate:'Video plate',markup:'Markup'};
   const chips = ['first','target','plate','markup'].filter(k=>hfSel[k]).map(k=>`<span class="chip">${LB[k]}: ${esc(hfSel[k].l)}<button class="x" type="button" data-unsel="${k}" aria-label="Clear ${LB[k]}">×</button></span>`).join('');
-  $('hfMedia').innerHTML = chips; $('hfMedia2').innerHTML = chips ? '<span class="sub" style="align-self:center">Selected for GenAI Studio:</span>'+chips : '';
+  $('hfMedia').innerHTML = chips; $('hfMedia2').innerHTML = chips ? '<span class="sub" style="align-self:center">Selected for Higgsfield:</span>'+chips : '';
 }
 for(const hm of ['hfMedia','hfMedia2']) $(hm).addEventListener('click',e=>{ const b=e.target.closest('[data-unsel]'); if(b){ const k=b.dataset.unsel; hfSel[k]=null; delete upState[k]; renderHfSel(); try{ slotView(k); }catch{} renderSupply(); lastSig=''; try{ scheduleCheck(true); }catch{} }});
 $('gens').addEventListener('click',e=>{ const b=e.target.closest('[data-use]'); if(!b) return; const slot=(b.dataset.use==='plate'&&b.dataset.t==='image')?'first':b.dataset.use; hfSel[slot]={id:b.dataset.id,t:b.dataset.t,l:b.dataset.l,meta:{src:b.dataset.u||''}}; renderHfSel(); renderSupply(); if(slot==='plate' && wf.id!=='free') applyRoute(); $('genStatus').textContent='Picked as '+b.dataset.use+'.'; $('genStatus').className='status'; });
@@ -1808,7 +1808,7 @@ async function runCheck(full){
     const LBL={first:'first frame of the plate (image 1 in the generation)',target:'target look frame (reverse engineer this look)',plate:'frame 1 of the video plate',markup:'markup frame (orange pen notes = requested changes)'};
     for(const k of ['first','target','plate','markup']){ if(!files[k] && !hfSel[k]) continue;
       let b=null; if(lim){ try{ b = files[k] ? await toJpeg(files[k]) : (full ? await refImage(k) : refImgCache[hfSel[k].id]||null); }catch{} }
-      if(b){ imgs.push(b); order.push(LBL[k]+' · '+(files[k]?.name||hfSel[k]?.l||'')); } else notAttached.push(LBL[k]+' · '+(files[k]?.name||hfSel[k]?.l||'')+' (loaded in GenAI Studio, picture not attached to this check)'); } }
+      if(b){ imgs.push(b); order.push(LBL[k]+' · '+(files[k]?.name||hfSel[k]?.l||'')); } else notAttached.push(LBL[k]+' · '+(files[k]?.name||hfSel[k]?.l||'')+' (loaded in Higgsfield, picture not attached to this check)'); } }
   const ctx = {
     workflow:wf.label, model:m.label, lighting_rule: LIGHT_WF.includes(wf.id) ? LIGHT_RULE[lightMode] : '', color_rule: (typeof colorMode!=='undefined' && colorMode && !wf.id.startsWith('depth')) ? COLOR_LINE[colorMode] : '', settings:{resolution:m.res[Number($('gRes').value)||0][0], aspect:m.ar?$('gAR').value:'matches plate', seconds:m.dur?$('gDur').value:null},
     model_guide: MODEL_GUIDE[m.id]||'',
@@ -1904,7 +1904,7 @@ $('copySugg').addEventListener('click',async()=>{ try{ await navigator.clipboard
 $('logForm').addEventListener('submit', async e=>{
   e.preventDefault(); if(!canCall()) return;
   const m=curModel(); const prompt=$('gPrompt').value.trim(); if(!prompt){ $('kbStatus').textContent='write or pick a prompt first'; return; }
-  const inputs=[hfSel.plate&&('plate: GenAI Studio '+hfSel.plate.t), hfSel.target&&'target: GenAI Studio image', files.plate&&('plate file: '+files.plate.name), files.target&&('target file: '+files.target.name), files.markup&&'markup frame'].filter(Boolean).join('; ');
+  const inputs=[hfSel.plate&&('plate: Higgsfield '+hfSel.plate.t), hfSel.target&&'target: Higgsfield image', files.plate&&('plate file: '+files.plate.name), files.target&&('target file: '+files.target.name), files.markup&&'markup frame'].filter(Boolean).join('; ');
   const link=$('lgLink').value.trim();
   try{
     await resolveNames([uid]); await mcpx.callTool('Google Sheets','append_values',{spreadsheetId:SHEET_ID,range:"'Master Prompts'!A1",values:[[ymd(new Date()), myEmail, myName(), 'Logged', wf.label, m.label+' '+m.res[Number($('gRes').value)||0][0], prompt, inputs, link, Number($('lgRate').value), lastScore??'', $('lgNotes').value.trim()]]}); logAct('rate',{rating:Number($('lgRate').value),wf:wf.label,model:m.id,prompt});
@@ -2026,7 +2026,7 @@ async function openFolder(f){
       const img=/^image\//.test(x.media_type), w=fmeta(x,'Resolution - Width'), h=fmeta(x,'Resolution - Height');
       const btn=(slot,label)=>`<button class="btn sm" type="button" data-fpick="${slot}" data-fid="${esc(x.id)}">${label}</button>`;
       return `<li><span class="nm">${esc(x.name)}<small>${img?'Image':'Video'}${w?' · '+esc(w)+'×'+esc(h):''} · ${esc(fsize(x.file_size))}</small></span><span class="fc">${esc(fioWhen(x))}</span><span class="fc">${esc(fioWho(x))}</span><span class="fact" style="min-width:230px">${img?btn('first','First frame')+btn('target','Target')+btn('markup','Markup'):btn('plate','Video plate')}</span></li>`; }).join('') : '<li><span class="sub">No images, videos or folders here.</span></li>';
-    $('fioStatus').textContent='Pick a file to send it to GenAI Studio.';
+    $('fioStatus').textContent='Pick a file to send it to Higgsfield.';
   }catch(err){ $('fioStatus').textContent='Frame.io: '+(err?.message||'unavailable'); $('fioStatus').className='status err'; }
 }
 $('fioCrumbs').addEventListener('click',e=>{ const b=e.target.closest('[data-crumb]'); if(!b) return; fioPath=fioPath.slice(0,Number(b.dataset.crumb)+1); openFolder(fioPath[fioPath.length-1]); });
@@ -2038,7 +2038,7 @@ async function pickFromFrame(fileId, slot, btn){
   const LB={first:'first frame',target:'target',plate:'video plate',markup:'markup'};
   if(btn && upState[slot]?.wait){ delete upState[slot]; try{ renderUpHelp(); }catch{} }
   if(btn){ btn.disabled=true; btn.textContent='Sending…'; }
-  $('fioStatus').textContent='Sending to GenAI Studio as the '+LB[slot]+'…'; $('fioStatus').className='status';
+  $('fioStatus').textContent='Sending to Higgsfield as the '+LB[slot]+'…'; $('fioStatus').className='status';
   try{
     if(!isAdmin && (missing['Frame']||!mcp) && team.shared && db){
       const id='q'+Date.now()+Math.random().toString(36).slice(2,6);
@@ -2047,7 +2047,7 @@ async function pickFromFrame(fileId, slot, btn){
       const d=await waitQueue(id); const fi=d.file||{}; const isVid=/^video\//.test(fi.media_type||''); const big=(fi.file_size||0)>48e6;
       hfSel[slot]={id:d.resultId,t:isVid?'video':'image',l:fi.name||'Frame.io file',meta:{w:fi.w,h:fi.h,format:fi.format,proxy:isVid||big,frame:fileId}};
       renderHfSel(); renderSupply(); lastSig=''; if(slot==='plate' && wf.id!=='free') applyRoute();
-      $('fioStatus').textContent=(fi.name||'The file')+' is in GenAI Studio as the '+LB[slot]+(isVid?' (1080p proxy)':big?' (proxy, original is over 50 MB)':'')+'.';
+      $('fioStatus').textContent=(fi.name||'The file')+' is in Higgsfield as the '+LB[slot]+(isVid?' (1080p proxy)':big?' (proxy, original is over 50 MB)':'')+'.';
       logAct('import',{detail:LB[slot],prompt:fi.name||fileId}); scheduleCheck(true);
       if(btn){ btn.disabled=false; btn.textContent={first:'First frame',target:'Target',plate:'Video plate',markup:'Markup'}[slot]; }
       return;
@@ -2060,10 +2060,10 @@ async function pickFromFrame(fileId, slot, btn){
     let mediaId='';
     if(r?.queued){ $('fioStatus').textContent='Waiting for the team connection to import it…'; const d=await waitQueue(r.payload.queueId); mediaId=d.resultId||d.jobId||''; }
     else { const p=unwrapP(r); mediaId=String((typeof p==='object'&&p?.media_id)||(String(typeof p==='string'?p:JSON.stringify(p||'')).match(/media_id"?\s*:?\s*"?([0-9a-f]{8}-[0-9a-f-]{27})/i)||[])[1]||(JSON.stringify(p||'').match(UUID)||[''])[0]); }
-    if(!mediaId) throw new Error('GenAI Studio did not return a media id.');
+    if(!mediaId) throw new Error('Higgsfield did not return a media id.');
     hfSel[slot]={id:mediaId,t:isVid?'video':'image',l:f.name,meta:{w:fmeta(f,'Resolution - Width'),h:fmeta(f,'Resolution - Height'),format:fmeta(f,'Format'),proxy:isVid||big,frame:fileId}};
     renderHfSel(); renderSupply(); lastSig=''; if(slot==='plate' && wf.id!=='free') applyRoute();
-    $('fioStatus').innerHTML=esc(f.name)+' is in GenAI Studio as the '+LB[slot]+(isVid?' (1080p proxy)':big?' (proxy, original is over 50 MB)':'')+'. <a href="#generator">Go to GenAI Studio</a>'; delete upState[slot]; try{ $('genStatus').textContent=f.name+' loaded as the '+LB[slot]+'.'; $('genStatus').className='status'; renderSupply(); renderUpHelp(); }catch{}
+    $('fioStatus').innerHTML=esc(f.name)+' is in Higgsfield as the '+LB[slot]+(isVid?' (1080p proxy)':big?' (proxy, original is over 50 MB)':'')+'. <a href="#generator">Go to the Studio</a>'; delete upState[slot]; try{ $('genStatus').textContent=f.name+' loaded as the '+LB[slot]+'.'; $('genStatus').className='status'; renderSupply(); renderUpHelp(); }catch{}
     logAct('import',{detail:LB[slot],prompt:f.name});
     scheduleCheck(true);
   }catch(err){ const msg='Could not send it: '+(err?.message||err?.code||'error'); $('fioStatus').textContent=msg; $('fioStatus').className='status err'; try{ $('genStatus').textContent=msg; $('genStatus').className='status err'; upState[slot]={err:err?.message||err?.code||'error'}; renderSupply(); }catch{} }
@@ -2189,7 +2189,7 @@ $('slackMsg').addEventListener('keydown', e=>{ if(e.key==='Enter'&&!e.shiftKey){
 
 
 /* ---------- activity log ---------- */
-const myName=()=>names[uid]||myEmail||'Artist Platform';
+const myName=()=>names[uid]||myEmail||'GenAI Studio';
 let activity=[];
 function logAct(type,detail){ if(!db||!uid) return; const ts=Date.now(); const d={ts,by:uid,type,...(detail||{})}; for(const k in d) if(d[k]===undefined) delete d[k]; if(typeof d.prompt==='string') d.prompt=d.prompt.slice(0,600); db.collection('activity').doc('a'+ts+Math.random().toString(36).slice(2,6)).set(d).catch(()=>{}); }
 /* ---------- admin ---------- */
@@ -2197,7 +2197,7 @@ let queue=[], syncTimer=null, running=false, accounts=[];
 function renderAdmin(){
   $('tmShared').checked=!!team.shared; $('tmAuto').checked=team.autoRun!==false; try{ renderTrainAdmin(); }catch{}
   const opt=(v,cur)=>`<option value="${v}"${cur===v?' selected':''}>${v==='team'?'Team (admin account)':'Their own'}</option>`;
-  $('accList').innerHTML = accounts.length ? accounts.map((a,i)=>`<li style="grid-template-columns:minmax(0,1fr);gap:6px"><div class="row"><span class="grow">${esc(a.email)}</span><span class="tag ${a.role==='Admin'?'c-fox':'c-img'}">${esc(a.role)}</span></div>${Object.entries(approved).filter(([,v])=>v.email===a.email).map(([id,v])=>`<div class="row" style="gap:8px"><span class="sub grow">Approved sign-in: ${esc(v.name||'name hidden')} · ${esc(new Date(v.ts||0).toLocaleDateString())} · stays approved until removed</span><button class="btn sm ghost" type="button" data-revoke="${esc(id)}">Remove approval</button></div>`).join('')}${a.role==='Admin'?'<span class="sub">Admins use their own connections.</span>':`<div class="form two" style="margin:0"><label>GenAI Studio<select data-acc="${i}" data-k="higgsfield">${opt('team',a.higgsfield||'team')}${opt('own',a.higgsfield)}</select></label><label>Slack (#${esc(slackChan?.name||'team channel')})<select data-acc="${i}" data-k="slack">${opt('team',a.slack||'team')}${opt('own',a.slack)}</select></label></div>`}</li>`).join('') : '<li style="grid-template-columns:1fr"><span class="sub">No accounts loaded. Press Sync from sheet.</span></li>';
+  $('accList').innerHTML = accounts.length ? accounts.map((a,i)=>`<li style="grid-template-columns:minmax(0,1fr);gap:6px"><div class="row"><span class="grow">${esc(a.email)}</span><span class="tag ${a.role==='Admin'?'c-fox':'c-img'}">${esc(a.role)}</span></div>${Object.entries(approved).filter(([,v])=>v.email===a.email).map(([id,v])=>`<div class="row" style="gap:8px"><span class="sub grow">Approved sign-in: ${esc(v.name||'name hidden')} · ${esc(new Date(v.ts||0).toLocaleDateString())} · stays approved until removed</span><button class="btn sm ghost" type="button" data-revoke="${esc(id)}">Remove approval</button></div>`).join('')}${a.role==='Admin'?'<span class="sub">Admins use their own connections.</span>':`<div class="form two" style="margin:0"><label>Higgsfield<select data-acc="${i}" data-k="higgsfield">${opt('team',a.higgsfield||'team')}${opt('own',a.higgsfield)}</select></label><label>Slack (#${esc(slackChan?.name||'team channel')})<select data-acc="${i}" data-k="slack">${opt('team',a.slack||'team')}${opt('own',a.slack)}</select></label></div>`}</li>`).join('') : '<li style="grid-template-columns:1fr"><span class="sub">No accounts loaded. Press Sync from sheet.</span></li>';
   renderRequests();
   $('accList').onclick=async e=>{ const b=e.target.closest('[data-revoke]'); if(!b) return; try{ await revokeUid(b.dataset.revoke); $('accStatus').textContent='Approval removed. That person is locked out the next time they load the page.'; renderAdmin(); }catch(err){ $('accStatus').textContent='Could not remove: '+(err?.message||'error'); } };
   $('accList').onchange=async e=>{ const sel=e.target.closest('[data-acc]'); if(!sel) return; accounts[Number(sel.dataset.acc)][sel.dataset.k]=sel.value; try{ await db.collection('access').doc('list').update({accounts}); $('accStatus').textContent='Saved. It applies the next time that person opens the page.'; }catch(err){ $('accStatus').textContent='Could not save: '+(err?.message||'error'); } };
@@ -2268,7 +2268,7 @@ async function teamSync(){
 function adminLoop(){ clearInterval(syncTimer); if(isAdmin && team.shared) syncTimer=setInterval(()=>{ teamSync(); if(team.autoRun!==false) runQueue(); },120000); }
 function renderQueue(){
   const L=queue.slice(0,60); resolveNames(L.map(q=>q.by)).then(ch=>{ if(ch) renderQueue(); });
-  $('qList').innerHTML = L.length ? L.map(q=>{ const inp=q.input||{}; const what = q.tool==='magnific_generate' ? 'Magnific · '+(inp.label||inp.mode||'')+': '+String(inp.prompt||'').slice(0,140) : q.tool.startsWith('generate') ? (inp.params?.model||'')+': '+String(inp.params?.prompt||'').slice(0,140) : q.tool==='slack_send_message' ? 'Slack: '+String(inp.message||'').slice(0,140) : q.tool==='media_import_url' ? 'Import a Frame.io file into GenAI Studio' : 'Log prompt to sheet';
+  $('qList').innerHTML = L.length ? L.map(q=>{ const inp=q.input||{}; const what = q.tool==='magnific_generate' ? 'Magnific · '+(inp.label||inp.mode||'')+': '+String(inp.prompt||'').slice(0,140) : q.tool.startsWith('generate') ? (inp.params?.model||'')+': '+String(inp.params?.prompt||'').slice(0,140) : q.tool==='slack_send_message' ? 'Slack: '+String(inp.message||'').slice(0,140) : q.tool==='media_import_url' ? 'Import a Frame.io file into Higgsfield' : 'Log prompt to sheet';
     return `<li><div class="hm"><span class="tag ${q.status==='done'?'c-vid':q.status==='failed'?'c-fox':'c-meet'}">${esc(q.status)}</span><span>${esc(names[q.by]||'Teammate')}</span><span>${esc(new Date(q.ts).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span>${q.note?`<span>${esc(q.note)}</span>`:''}</div><div class="hp">${esc(what)}</div>${q.status==='pending'?`<div class="row"><button class="btn sm hot" type="button" data-qrun="${esc(q.id)}">Run</button><button class="btn sm" type="button" data-qno="${esc(q.id)}">Reject</button></div>`:''}</li>`; }).join('') : '<li><span class="sub">Nothing in the queue.</span></li>';
 }
 $('qList').addEventListener('click',e=>{ const r=e.target.closest('[data-qrun]'), n=e.target.closest('[data-qno]'); if(r) runOne(queue.find(q=>q.id===r.dataset.qrun)); if(n) db.collection('queue').doc(n.dataset.qno).update({status:'rejected',note:'Rejected by admin'}).catch(()=>{}); });
@@ -2287,7 +2287,7 @@ async function runOne(q){
       if(!url) throw new Error('Frame.io has not finished processing this file yet.');
       const r=await mcp.callTool('Higgsfield','media_import_url',{url,type:isVid?'video':'image'}); const p=unwrapP(r); const pt=typeof p==='string'?p:JSON.stringify(p||'');
       const mediaId=String((typeof p==='object'&&p?.media_id)||(pt.match(/media_id"?\s*:?\s*"?([0-9a-f]{8}-[0-9a-f-]{27})/i)||[])[1]||(pt.match(UUID)||[''])[0]);
-      if(!mediaId) throw new Error('GenAI Studio did not return a media id.');
+      if(!mediaId) throw new Error('Higgsfield did not return a media id.');
       await db.collection('queue').doc(q.id).update({status:'done',resultId:mediaId,jobId:mediaId,note:'Imported '+String(f.name||'').slice(0,60),file:{name:f.name||'',media_type:f.media_type||'',file_size:f.file_size||0,w:fmeta(f,'Resolution - Width'),h:fmeta(f,'Resolution - Height'),format:fmeta(f,'Format')},doneTs:Date.now()});
     }catch(err){ await db.collection('queue').doc(q.id).update({status:'failed',note:String(err?.message||err?.code||'error').slice(0,160)}).catch(()=>{}); }
     return;
@@ -2361,7 +2361,7 @@ let exportTimer=null; function exportLoop(){ clearInterval(exportTimer); if(isAd
 
 /* ---------- sign out ---------- */
 function signOut(){ lsSet('marz-signed-out','1'); logAct('logout'); document.body.classList.add('locked'); closeLB?.();
-  $('gateMsg').textContent='You are signed out of the Artist Platform on this browser.'; $('gateWho').textContent='To use a different account, log out of claude.ai from its profile menu, then sign in with the other email.'; $('gateActs').hidden=false; }
+  $('gateMsg').textContent='You are signed out of the GenAI Studio on this browser.'; $('gateWho').textContent='To use a different account, log out of claude.ai from its profile menu, then sign in with the other email.'; $('gateActs').hidden=false; }
 $('signOut').addEventListener('click',()=>{ if(window.marzSignOut){ window.marzSignOut(); return; } signOut(); });
 $('signIn').addEventListener('click',()=>{ try{ localStorage.removeItem('marz-signed-out'); }catch{} location.reload(); });
 /* ---------- QC ---------- */
@@ -2413,7 +2413,7 @@ function viewerFrame(){
   return null;
 }
 document.querySelectorAll('[data-fromviewer]').forEach(b=>b.addEventListener('click',async()=>{
-  const fr=viewerFrame(); if(!fr){ $('qcStatus').textContent='Nothing in the GenAI Studio viewer yet. Open a video or click a generation there first.'; return; }
+  const fr=viewerFrame(); if(!fr){ $('qcStatus').textContent='Nothing in the Studio viewer yet. Open a video or click a generation there first.'; return; }
   const m=await loadMediaSrc(fr.src,fr.name); const k=b.dataset.fromviewer;
   if(k==='C'){ col.img=m; $('colImgName').textContent=fr.name; colAnalyze(); } else { aob[k]=m; $('aob'+k+'Name').textContent=fr.name+' · '+m.w+'×'+m.h; aobUpdate(); }
 }));
@@ -2427,7 +2427,7 @@ let aobCan={a:null,b:null};
 async function aobUpdate(){
   const vids=['A','B'].map(k=>aob[k]).filter(m=>m&&m.kind==='video');
   $('aobFrameBox').hidden=!vids.length; if(vids.length){ $('aobFrame').max=Math.max(...vids.map(v=>v.frames))-1; }
-  const f=Number($('aobFrame').value)||0; $('aobFrameTxt').textContent='frame '+String(f).padStart(4,'0')+' (uses the FPS set in GenAI Studio)';
+  const f=Number($('aobFrame').value)||0; $('aobFrameTxt').textContent='frame '+String(f).padStart(4,'0')+' (uses the FPS set in Higgsfield)';
   if(!aob.A&&!aob.B) return;
   for(const k of ['A','B']) if(aob[k]) await seekTo(aob[k],f);
   const A=aob.A,B=aob.B; const arA=A?A.w/A.h:0, arB=B?B.w/B.h:0; const same=!A||!B||Math.abs(arA-arB)/Math.max(arA,arB)<0.02; const fit=$('aobFit').value;
@@ -2559,14 +2559,14 @@ Return JSON only: {"verdict":"pass|close|fix","match_score":0-100,"summary":"one
     col.ai=await askJSON(ask,imgs); renderColAi(); logAct('qc_check',{detail:'Color',prompt:$('qcShot').value});
   }catch(err){ $('colAi').textContent='Report failed: '+(err?.message||'error'); }
 });
-function renderColAi(){ const r=col.ai||{}; const useBtn=p=>p?`<button class="btn sm" type="button" data-useprompt="${esc(p)}">Use this prompt in GenAI Studio</button>`:'';
+function renderColAi(){ const r=col.ai||{}; const useBtn=p=>p?`<button class="btn sm" type="button" data-useprompt="${esc(p)}">Use this prompt in Higgsfield</button>`:'';
   $('colAi').innerHTML=`<p>${vtag(r.verdict)} <b>${esc(r.match_score??'—')}/100</b> ${esc(r.summary||'')}</p>${(r.issues||[]).map(i=>`<div class="qcissue"><b>${esc(i.area||'')}: ${esc(i.finding||'')}</b><span class="sub">${esc(i.severity||'')} · fix in ${esc(i.remedy_type||'')}</span><span>${esc(i.remedy||'')}</span>${i.prompt?`<div class="pr">${esc(i.prompt)}</div>${useBtn(i.prompt)}`:''}</div>`).join('')}${r.grade_notes?`<h3>Grade notes for the colorist</h3><p>${esc(r.grade_notes)}</p>`:''}${r.remedy_prompt?`<h3>Remedy prompt</h3><div class="qcissue"><div class="pr">${esc(r.remedy_prompt)}</div>${useBtn(r.remedy_prompt)}</div>`:''}`; }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-useprompt]'); if(!b) return; const w=WORKFLOWS.find(x=>x.id==='edit'); if(w && wf.id!=='edit'){ wf=w; renderWf(); setKind('image'); } setField('gPrompt',b.dataset.useprompt); $('gPrompt').dataset.tpl='0'; location.hash='#generator'; setTimeout(()=>document.querySelector('.steps')?.scrollIntoView({behavior:'smooth',block:'start'}),300); });
 
 /* save, link, email, download, Frame.io */
 function qcSavedUI(){ const on=!!qcSaved; $('qcDl').disabled=!on; $('qcCopy').disabled=!on; $('qcFio').disabled=!on; $('qcMail').setAttribute('aria-disabled',String(!on));
   if(on){ const link=PLATFORM_URL+'#qc='+qcSaved.id; const t=qcSaved.type==='aob'?'A over B':'Color report'; const v=qcSaved.ai?.verdict?(' · '+String(qcSaved.ai.verdict).toUpperCase()):'';
-    const body=`${qcName(qcSaved)}\n${t} for ${qcSaved.shot||'shot'} ${qcSaved.version||''}${v}\n\n${qcSaved.ai?.summary||''}\n\nOpen the report on the MARZ Artist Platform (QC page › Saved QC reports):\n${link}\n\nReport ID: ${qcSaved.id}\n`;
+    const body=`${qcName(qcSaved)}\n${t} for ${qcSaved.shot||'shot'} ${qcSaved.version||''}${v}\n\n${qcSaved.ai?.summary||''}\n\nOpen the report on the MARZ GenAI Studio (QC page › Saved QC reports):\n${link}\n\nReport ID: ${qcSaved.id}\n`;
     $('qcMail').href='mailto:?subject='+encodeURIComponent(qcName(qcSaved)+v)+'&body='+encodeURIComponent(body); }
   $('qcFioDest').textContent= on ? 'Frame.io folder: '+(fioPath?.[fioPath.length-1]?.name||'Jason WIP')+' (the folder open in Plates & Refs)' : ''; }
 $('qcSave').addEventListener('click',async()=>{
@@ -2790,7 +2790,7 @@ async function watchNewFrame(k){
       const used=new Set(Object.values(hfSel).filter(Boolean).map(x=>x.meta?.frame).filter(Boolean));
       const hit=(res?.items||[]).find(x=>x.type!=='folder' && !used.has(x.id) && Date.parse(x.created_at||0)>t0 && (vid?/^video\//:/^image\//).test(x.media_type||''));
       if(hit){ if(hit.status && !/transcoded|ready|complete/i.test(hit.status)){ upState[k]={...upState[k],note:hit.name+' is still processing on Frame.io'}; renderSupply(); continue; }
-        upState[k]={pct:50,note:'found '+hit.name+' on Frame.io, sending to GenAI Studio'}; renderSupply(); renderUpHelp();
+        upState[k]={pct:50,note:'found '+hit.name+' on Frame.io, sending to Higgsfield'}; renderSupply(); renderUpHelp();
         await pickFromFrame(hit.id,k,null); delete upState[k]; renderSupply(); renderUpHelp(); return; }
     }catch(err){ upState[k]={err:err?.message||String(err)}; renderSupply(); renderUpHelp(); return; }
   }
@@ -2799,7 +2799,7 @@ async function watchNewFrame(k){
 async function loadFrameLink(id,k){
   upState[k]={pct:30,note:'reading the Frame.io link'}; renderSupply();
   try{ const f=await fio({action:'get_file',file_id:id}); if(!f||f.type==='folder'||!f.media_type) throw new Error('that link is not a single image or video file (open the file in Frame.io and copy its link)');
-    upState[k]={pct:60,note:'sending '+f.name+' to GenAI Studio'}; renderSupply(); await pickFromFrame(id,k,null); }
+    upState[k]={pct:60,note:'sending '+f.name+' to Higgsfield'}; renderSupply(); await pickFromFrame(id,k,null); }
   catch(err){ upState[k]={err:err?.message||err?.code||'error'}; renderSupply(); }
 }
 document.addEventListener('click',e=>{ const x=e.target.closest?.('[data-smx]'); if(!x) return; e.preventDefault(); e.stopPropagation(); const i=x.closest('.slotmenu')?.querySelector('[data-smlink]'); if(i){ i.value=''; i.style.borderColor=''; i.focus(); } },true);
@@ -2813,7 +2813,7 @@ document.querySelector('#supply').addEventListener('click',e=>{
   e.preventDefault(); e.stopPropagation(); closeSlotMenu();
   const inp=lab.querySelector('input[type=file]'); const k=({fFirst:'first',fTarget:'target',fPlate:'plate',fMarkup:'markup'})[inp.id];
   const m=document.createElement('div'); m.className='slotmenu'; m.setAttribute('role','menu');
-  m.innerHTML=`<button type="button" data-sm="pick">Pick from Frame.io here<small>Browse Plates &amp; Refs and send a file to this slot</small></button><a href="${fioHomeUrl()}" target="_blank" rel="noopener" data-sm="fio">Open Frame.io › Jason WIP<small>Upload there; the platform picks it up and sends it to GenAI Studio</small></a><button type="button" data-sm="pc">From my computer<small>Checked here; then drop the same file into Jason WIP</small></button><div style="padding:6px 10px 8px"><small style="color:var(--mute)">Or paste a Frame.io file link</small><div class="row" style="gap:6px;margin-top:4px"><input data-smlink placeholder="https://next.frame.io/project/…/view/…" style="flex:1;min-width:0"><button type="button" class="btn sm xbtn" data-smx style="display:inline-grid" aria-label="Clear the link" title="Clear the link">×</button><button type="button" class="btn sm" data-sm="link" style="display:inline-block">Load</button></div></div>`;
+  m.innerHTML=`<button type="button" data-sm="pick">Pick from Frame.io here<small>Browse Plates &amp; Refs and send a file to this slot</small></button><a href="${fioHomeUrl()}" target="_blank" rel="noopener" data-sm="fio">Open Frame.io › Jason WIP<small>Upload there; the platform picks it up and sends it to Higgsfield</small></a><button type="button" data-sm="pc">From my computer<small>Checked here; then drop the same file into Jason WIP</small></button><div style="padding:6px 10px 8px"><small style="color:var(--mute)">Or paste a Frame.io file link</small><div class="row" style="gap:6px;margin-top:4px"><input data-smlink placeholder="https://next.frame.io/project/…/view/…" style="flex:1;min-width:0"><button type="button" class="btn sm xbtn" data-smx style="display:inline-grid" aria-label="Clear the link" title="Clear the link">×</button><button type="button" class="btn sm" data-sm="link" style="display:inline-block">Load</button></div></div>`;
   document.body.append(m); const r=lab.getBoundingClientRect(); m.style.left=(r.left+window.scrollX)+'px'; m.style.top=(r.bottom+window.scrollY+6)+'px'; slotMenuEl=m;
   m.addEventListener('click',ev=>{ const b=ev.target.closest('[data-sm]'); if(!b) return; const a=b.dataset.sm;
     if(a==='link'){ const v=m.querySelector('[data-smlink]').value.trim(); const ids=v.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi)||[]; if(!/frame\.io/i.test(v)||!ids.length){ m.querySelector('[data-smlink]').style.borderColor='var(--red)'; return; } closeSlotMenu(); loadFrameLink(ids[ids.length-1],k); return; }
@@ -2827,7 +2827,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSlotMenu(); }
 /* ---------- backends (admin switch) + workflows on/off ---------- */
 const BACKENDS=[
  {id:'magnific',label:'Magnific',how:'Runs through the Magnific connector on the MARZ Enterprise account (shared credit pool). Images: Nano Banana 2.1 / Pro. Video: Kling 4.0, 3.0, 2.6.',test:['Magnific','account_balance']},
- {id:'higgsfield',label:'Higgsfield',how:'Runs through the Higgsfield (GenAI Studio) connector on the admin account. All studio models, including video edit and object swap.',test:['Higgsfield','balance']},
+ {id:'higgsfield',label:'Higgsfield',how:'Runs through the Higgsfield connector on the admin account. All studio models, including video edit and object swap.',test:['Higgsfield','balance']},
  {id:'fal',label:'fal',how:'API only: there is no claude.ai connector for fal. It works once its API key is stored on the MARZ server at cloudlkr.org (milestone M2).',test:null}];
 const MAG_IMG={nano_banana_2_1:'imagen-nano-banana-2-1',nano_banana_pro:'imagen-nano-banana-2',gpt_image_2_5:'auto'};
 const MAG_VID={kling4_0:'kling-40',kling3_0:'kling-30',kling2_6:'kling-26'};
@@ -2965,7 +2965,7 @@ function renderTraining(){
   el.innerHTML=wfList().map(w=>{ const t=TUTORIALS[w.id]||{steps:[]}; const done=!!training.done?.[w.id]; const sc=training.score?.[w.id]||0; const st=training.steps?.[w.id]||{}; const n=t.steps.length; const allSteps=t.steps.every((_,i)=>st[i]); const ok=allSteps&&sc>=70;
     return `<details class="ncard" ${done?'':'open'} style="margin:10px 0"><summary style="cursor:pointer;display:flex;gap:10px;align-items:center"><span class="vtag ${done?'pass':'close'}">${done?'COMPLETE':'TO DO'}</span><b style="font-size:16px">${esc(w.label)}</b><span class="sub">${esc(t.use||'')}</span></summary>
       <div class="qcgrid" style="margin-top:10px"><div><h3>Tutorial</h3><p class="sub" style="margin:0 0 6px"><b>You need:</b> ${esc(t.need||'')}</p><ol style="margin:0;padding-left:20px;display:grid;gap:4px">${t.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${t.tips?.length?`<p style="margin:8px 0 2px"><b>Tips</b></p><ul style="margin:0;padding-left:20px">${t.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${t.mistakes?.length?`<p style="margin:8px 0 2px"><b>Common mistakes</b></p><ul style="margin:0;padding-left:20px">${t.mistakes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>
-      <div><h3>Training task</h3><p class="sub" style="margin:0 0 6px">Do each step in GenAI Studio and tick it. Then get a prompt check of 70 or more on this workflow.${trainLocked()?' Generate is locked until training is complete: for steps that say Generate, set everything up and tick the step when you know what you would run.':''}</p>${t.steps.map((x,i)=>`<label style="display:flex;flex-wrap:nowrap;gap:8px;align-items:flex-start;margin:4px 0;color:var(--ink)"><input type="checkbox" data-tstep="${w.id}:${i}" ${st[i]?'checked':''} style="width:18px;min-height:18px;margin-top:3px;flex:none"><span style="flex:1;min-width:0">${esc(x)}</span></label>`).join('')}
+      <div><h3>Training task</h3><p class="sub" style="margin:0 0 6px">Do each step in the Studio and tick it. Then get a prompt check of 70 or more on this workflow.${trainLocked()?' Generate is locked until training is complete: for steps that say Generate, set everything up and tick the step when you know what you would run.':''}</p>${t.steps.map((x,i)=>`<label style="display:flex;flex-wrap:nowrap;gap:8px;align-items:flex-start;margin:4px 0;color:var(--ink)"><input type="checkbox" data-tstep="${w.id}:${i}" ${st[i]?'checked':''} style="width:18px;min-height:18px;margin-top:3px;flex:none"><span style="flex:1;min-width:0">${esc(x)}</span></label>`).join('')}
         <p style="margin:8px 0"><span class="vtag ${sc>=70?'pass':'fix'}">${sc>=70?'PASS':'NEEDED'}</span> Best prompt check on this workflow: <b>${sc||'none yet'}</b> (needs 70+)</p>
         <div class="row" style="gap:8px"><button class="btn sm" type="button" data-tgo="${w.id}">Open this workflow in the studio</button><button class="btn sm hot" type="button" data-tdone="${w.id}" ${ok&&!done?'':'disabled'}>${done?'Completed':'Mark task complete'}</button></div></div></div></details>`; }).join('');
   const b=$('trainBadge'); if(b) b.textContent=team.training&&!isAdmin&&trainLocked()?' ('+trainDone()+'/'+trainTotal()+')':'';
@@ -3386,7 +3386,7 @@ $('vwFioGo').addEventListener('click',async()=>{
   $('vwFioGo').disabled=true; msg.textContent='Sending the full-resolution file to Frame.io › '+folder.name+'…';
   const slow=setTimeout(()=>{ if($('vwFioGo').disabled) msg.textContent='Still waiting. If claude.ai is showing a box asking to allow Frame, press Allow "Frame" there and the upload will continue.'; },7000);
   try{
-    const p=unwrapP(await mcp.callTool('Frame','upload_media',{account_id:FIO_ACCOUNT,action:'url',folder_id:folder.id,name,source_url:url,user_intent:'Upload a generation from the MARZ Artist Platform'})); if(p&&typeof p==='object'&&p.error) throw new Error(String(p.error.message||p.error));
+    const p=unwrapP(await mcp.callTool('Frame','upload_media',{account_id:FIO_ACCOUNT,action:'url',folder_id:folder.id,name,source_url:url,user_intent:'Upload a generation from the MARZ GenAI Studio'})); if(p&&typeof p==='object'&&p.error) throw new Error(String(p.error.message||p.error));
     const o=p?.result||p||{}; const fid=String(o.file_id||o.id||o.file?.id||(JSON.stringify(o).match(UUID)||[''])[0]); if(!fid) throw new Error('Frame.io did not return a file id');
     const link='https://next.frame.io/project/'+FIO_PROJECT+'/view/'+fid; let state='pending';
     for(let i=0;i<6&&state==='pending';i++){ msg.textContent='Frame.io is fetching the file…'; try{ const s=unwrapP(await mcp.callTool('Frame','get_upload_status',{account_id:FIO_ACCOUNT,file_id:fid,user_intent:'Check the upload'})); const t=JSON.stringify(s||''); if(/"upload_complete"\s*:\s*true/.test(t)) state='done'; else if(/"upload_failed"\s*:\s*true/.test(t)) state='failed'; }catch{ break; } }
@@ -3525,7 +3525,7 @@ async function iqRun(auto){ if(iqBusy||!isAdmin) return; const st=$('iqStatus');
   if(!db){ st.textContent='The report needs the platform database.'; return; } if(!sample){ st.textContent='The report needs Claude. Allow Claude for this page (button under the chat on Main), then run it again.'; return; }
   iqBusy=true; $('iqRun').disabled=true; st.textContent=(auto?'More than 7 days since the last report. ':'')+'Reading the last '+IQ_DAYS+' days and writing the report…';
   try{ const m=iqMetrics();
-    const ask=`You are the pipeline analyst for the MARZ GenAI artist platform (VFX shot work: background replacement, object replacement, first frames, video). Below is one week of usage data as JSON. Write a short intelligence report for the admin.
+    const ask=`You are the pipeline analyst for the MARZ GenAI Studio (VFX shot work: background replacement, object replacement, first frames, video). Below is one week of usage data as JSON. Write a short intelligence report for the admin.
 Rules: use only the data given. If the data is thin (few generations, few approvals or rejections marked), say so plainly and make fewer proposals; never invent numbers. Plain language, no jargon.
 Decision tree for proposals:
 - promote_prompt: a prompt is approved or rated 4+ and reused 3 or more times -> propose making it a default favorite.
@@ -3590,7 +3590,7 @@ async function syncAccounts(){
   const c = window.claude; if(!c?.use){ lock('Open this page on claude.ai and sign in to use it.'); return; }
   const [d,m,s,u] = await Promise.all([c.use('db'),c.use('mcp'),c.use('sample'),c.use('user')]);
   db=d; mcp=m; sample=s;
-  if(!u||!db){ lock('Sign in to claude.ai to use the Artist Platform.'); return; }
+  if(!u||!db){ lock('Sign in to claude.ai to use the GenAI Studio.'); return; }
   let owner=false, email='';
   try{ owner = !!(await u.isOwner()); }catch{}
   let myName='';
@@ -3616,7 +3616,7 @@ async function syncAccounts(){
   isAdmin = owner || role==='Admin'; userNS=u; myEmail=email; myRole=role||'Admin';
   $('nav-admin').hidden=!isAdmin; $('nav-workflows').hidden=!isAdmin; if(isAdmin) renderAdmWf(); try{ renderWf(); }catch{}
   try{ beStart(); }catch(e){ console.warn(e); }
-  if(lsGet('marz-signed-out')==='1'){ $('gateMsg').textContent='You are signed out of the Artist Platform on this browser.'; $('gateWho').textContent=email?('claude.ai account: '+email):''; $('gateActs').hidden=false; return; }
+  if(lsGet('marz-signed-out')==='1'){ $('gateMsg').textContent='You are signed out of the GenAI Studio on this browser.'; $('gateWho').textContent=email?('claude.ai account: '+email):''; $('gateActs').hidden=false; return; }
   document.body.classList.remove('locked'); $('signOut').hidden=false; try{ loadMeetings(); }catch(e){ console.warn(e); }
   $('whoAmI').textContent = (email||'Signed in')+' · '+role;
   logAct('login',{role});

@@ -1,4 +1,4 @@
-# MARZ Artist Platform on Vercel (R&D prototype, M1)
+# MARZ GenAI Studio on Vercel (R&D prototype, M1)
 
 Same platform page as the claude.ai version, running on Vercel with MARZ's own API keys.
 Artists sign in with a MARZ login (no Claude account). It runs without anyone's computer on.

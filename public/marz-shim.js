@@ -1,4 +1,4 @@
-/* MARZ platform shim: gives the page the same window.claude.use(...) it had on claude.ai,
+/* MARZ GenAI Studio shim: gives the page the same window.claude.use(...) it had on claude.ai,
    backed by this server (/api/*) and MARZ's own API keys. */
 (() => {
   const post = async (url, data) => { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(data || {}) }); let j = {}; try { j = await r.json(); } catch {} if (!r.ok) { const e = new Error(j.error || ('HTTP ' + r.status)); e.code = j.code || (r.status === 401 ? 'signed_out' : r.status === 429 ? 'rate_limited' : 'error'); e.status = r.status; throw e; } return j; };
@@ -9,7 +9,7 @@
     return new Promise(done => {
       const w = document.createElement('div');
       w.setAttribute('style', 'position:fixed;inset:0;z-index:10000;background:#16141c;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif');
-      w.innerHTML = '<form style="background:#211e2a;color:#eee;padding:28px;border-radius:12px;width:min(360px,92vw);display:grid;gap:12px"><h1 style="margin:0;font-size:22px">MARZ Artist Platform</h1><label>Email<br><input name="e" type="email" autocomplete="username" required style="width:100%;padding:8px"></label><label>Password<br><input name="p" type="password" autocomplete="current-password" required style="width:100%;padding:8px"></label><button style="padding:10px;font-weight:600">Sign in</button><div role="status" style="color:#f88;min-height:1em"></div></form>';
+      w.innerHTML = '<form style="background:#211e2a;color:#eee;padding:28px;border-radius:12px;width:min(360px,92vw);display:grid;gap:12px"><h1 style="margin:0;font-size:22px">MARZ GenAI Studio</h1><label>Email<br><input name="e" type="email" autocomplete="username" required style="width:100%;padding:8px"></label><label>Password<br><input name="p" type="password" autocomplete="current-password" required style="width:100%;padding:8px"></label><button style="padding:10px;font-weight:600">Sign in</button><div role="status" style="color:#f88;min-height:1em"></div></form>';
       document.body.appendChild(w);
       const f = w.querySelector('form'), st = w.querySelector('[role=status]');
       f.addEventListener('submit', async ev => { ev.preventDefault(); st.textContent = ''; try { const r = await post('/api/auth', { action: 'login', email: f.e.value, password: f.p.value }); me = r.user; w.remove(); try { localStorage.removeItem('marz-signed-out'); } catch {} done(); } catch (e) { st.textContent = e.message; } });

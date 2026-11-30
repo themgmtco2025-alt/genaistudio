@@ -1,8 +1,8 @@
 {
-  "name": "marz-artist-platform",
+  "name": "genaistudio",
   "private": true,
   "version": "0.1.0",
-  "description": "MARZ Artist Platform on Vercel (R&D prototype)",
+  "description": "MARZ GenAI Studio on Vercel (R&D prototype)",
   "type": "module",
   "engines": {
     "node": ">=20"
