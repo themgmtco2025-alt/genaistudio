@@ -19,7 +19,9 @@ Artists sign in with a MARZ login (no Claude account). It runs without anyone's 
 1. Create a free account at vercel.com (Hobby: personal R&D only).
 2. Put this folder on GitHub (private repo) and in Vercel choose Add New > Project > Import it.
    Or, without GitHub: install Node.js, open a terminal in this folder, run `npx vercel` and follow the prompts.
-3. Storage (Google Firestore):
+3. Database: in Vercel > Storage > Upstash for Redis > Create (free) > connect to this project.
+   Media (later): a Google Cloud Storage bucket, connected with GOOGLE_SERVICE_ACCOUNT_JSON.
+   Optional alternative database (Google Firestore), only if DB_BACKEND=firestore is also set:
    a. console.cloud.google.com > pick or create a project (billing account required; set a budget alert).
    b. Search "Firestore" > Create database > Native mode > location us-east1 (or nearest) > Create.
    c. IAM & Admin > Service Accounts > Create service account "marz-platform".
