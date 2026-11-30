@@ -19,8 +19,15 @@ Artists sign in with a MARZ login (no Claude account). It runs without anyone's 
 1. Create a free account at vercel.com (Hobby: personal R&D only).
 2. Put this folder on GitHub (private repo) and in Vercel choose Add New > Project > Import it.
    Or, without GitHub: install Node.js, open a terminal in this folder, run `npx vercel` and follow the prompts.
-3. In the Vercel project: Storage > Create > Upstash for Redis (free tier) > connect it to the project.
-   This adds the storage settings automatically.
+3. Storage (Google Firestore):
+   a. console.cloud.google.com > pick or create a project (billing account required; set a budget alert).
+   b. Search "Firestore" > Create database > Native mode > location us-east1 (or nearest) > Create.
+   c. IAM & Admin > Service Accounts > Create service account "marz-platform".
+      Give it the role "Cloud Datastore User". Done.
+   d. Open it > Keys > Add key > Create new key > JSON. A .json file downloads.
+   e. In Vercel > Settings > Environment Variables add GOOGLE_SERVICE_ACCOUNT_JSON and paste the
+      whole contents of that file as the value. Then delete the downloaded file from your computer.
+   (Upstash Redis still works as a fallback if GOOGLE_SERVICE_ACCOUNT_JSON is not set.)
 4. Settings > Environment Variables, add:
    - SESSION_SECRET : 40+ random characters
    - MASTER_KEY     : 40+ different random characters (encrypts the API keys; never change it after keys are saved)
