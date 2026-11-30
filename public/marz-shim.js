@@ -1,0 +1,99 @@
+/* MARZ platform shim: gives the page the same window.claude.use(...) it had on claude.ai,
+   backed by this server (/api/*) and MARZ's own API keys. */
+(() => {
+  const post = async (url, data) => { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(data || {}) }); let j = {}; try { j = await r.json(); } catch {} if (!r.ok) { const e = new Error(j.error || ('HTTP ' + r.status)); e.code = j.code || (r.status === 401 ? 'signed_out' : r.status === 429 ? 'rate_limited' : 'error'); e.status = r.status; throw e; } return j; };
+  let me = null;
+
+  /* ---- sign-in screen ---- */
+  function loginUI() {
+    return new Promise(done => {
+      const w = document.createElement('div');
+      w.setAttribute('style', 'position:fixed;inset:0;z-index:10000;background:#16141c;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif');
+      w.innerHTML = '<form style="background:#211e2a;color:#eee;padding:28px;border-radius:12px;width:min(360px,92vw);display:grid;gap:12px"><h1 style="margin:0;font-size:22px">MARZ Artist Platform</h1><label>Email<br><input name="e" type="email" autocomplete="username" required style="width:100%;padding:8px"></label><label>Password<br><input name="p" type="password" autocomplete="current-password" required style="width:100%;padding:8px"></label><button style="padding:10px;font-weight:600">Sign in</button><div role="status" style="color:#f88;min-height:1em"></div></form>';
+      document.body.appendChild(w);
+      const f = w.querySelector('form'), st = w.querySelector('[role=status]');
+      f.addEventListener('submit', async ev => { ev.preventDefault(); st.textContent = ''; try { const r = await post('/api/auth', { action: 'login', email: f.e.value, password: f.p.value }); me = r.user; w.remove(); try { localStorage.removeItem('marz-signed-out'); } catch {} done(); } catch (e) { st.textContent = e.message; } });
+      setTimeout(() => f.e.focus(), 50);
+    });
+  }
+  const ready = (async () => { try { me = (await post('/api/auth', { action: 'me' })).user; } catch {} if (!me) await loginUI(); return me; })();
+
+  /* ---- db ---- */
+  const subs = new Set();
+  const poll = () => { for (const s of subs) s.run(); };
+  setInterval(() => { if (!document.hidden) poll(); }, 6000);
+  const snapDoc = (id, d) => ({ id, exists: !!d, data: () => (d ? { ...d } : undefined) });
+  function docRef(path, id) {
+    const call = (op, data) => post('/api/db', { op, path, id, data });
+    const touch = () => setTimeout(() => { for (const s of subs) if (s.path === path) s.run(); }, 150);
+    return {
+      id, path,
+      async get() { const r = await call('get'); return snapDoc(id, r.doc); },
+      async set(data) { await call('set', JSON.parse(JSON.stringify(data))); touch(); },
+      async update(data) { await call('update', JSON.parse(JSON.stringify(data))); touch(); },
+      async delete() { await call('delete'); touch(); },
+      onSnapshot(cb, err) { let last = ''; const s = { path, run: async () => { try { const r = await call('get'); const k = JSON.stringify(r.doc); if (k !== last) { last = k; cb(snapDoc(id, r.doc)); } } catch (e) { err && err(e); } } }; subs.add(s); s.run(); return () => subs.delete(s); },
+      toString() { return path + '/' + id; }
+    };
+  }
+  function query(path, q) {
+    const run = () => post('/api/db', { op: 'list', path, query: q });
+    const snap = docs => ({ docs: docs.map(d => { const { id, ...rest } = d; return snapDoc(id, rest); }), size: docs.length, empty: !docs.length, forEach(f) { this.docs.forEach(f); } });
+    return {
+      where(f, op, v) { return query(path, { ...q, where: [...(q.where || []), [f, op, v]] }); },
+      orderBy(f, dir = 'asc') { return query(path, { ...q, orderBy: [f, dir] }); },
+      limit(n) { return query(path, { ...q, limit: n }); },
+      async get() { const r = await run(); return snap(r.docs); },
+      onSnapshot(cb, err) { let last = ''; const s = { path, run: async () => { try { const r = await run(); const k = JSON.stringify(r.docs); if (k !== last) { last = k; cb(snap(r.docs)); } } catch (e) { err && err(e); } } }; subs.add(s); s.run(); return () => subs.delete(s); },
+      doc(id) { return docRef(path, id ?? ('d' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7))); }
+    };
+  }
+  const db = { collection: path => query(path, {}) };
+
+  /* ---- Claude ---- */
+  const toB64 = blob => new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1]); fr.onerror = no; fr.readAsDataURL(blob); });
+  async function buildMessages(input, opts) {
+    let msgs = typeof input === 'string' ? [{ role: 'user', content: input }] : (Array.isArray(input) ? input.map(m => ({ role: m.role, content: m.content })) : [{ role: 'user', content: String(input) }]);
+    msgs = msgs.map(m => ({ role: m.role, content: typeof m.content === 'string' ? [{ type: 'text', text: m.content }] : m.content }));
+    if (opts?.images?.length) { const last = msgs[msgs.length - 1]; for (const im of opts.images.slice(0, 8)) { const blob = im instanceof Blob ? im : null; if (!blob) continue; last.content.unshift({ type: 'image', source: { type: 'base64', media_type: blob.type || 'image/jpeg', data: await toB64(blob) } }); } }
+    return msgs;
+  }
+  const tierOf = o => o?.modelTier === 'quick' ? 'quick' : o?.modelTier === 'deep' ? 'deep' : 'default';
+  async function sample(input, opts = {}) {
+    await ready;
+    const msgs = await buildMessages(input, opts); const tools = opts.tools || []; let text = '';
+    for (let turn = 0; turn < 8; turn++) {
+      const r = await post('/api/claude', { messages: msgs, tier: tierOf(opts), tools: tools.map(t => ({ name: t.name, description: t.description, input_schema: t.inputSchema || t.input_schema })) });
+      text = (r.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
+      if (opts.onText) try { opts.onText({ text }); } catch {}
+      const uses = (r.content || []).filter(c => c.type === 'tool_use');
+      if (r.stop_reason !== 'tool_use' || !uses.length) break;
+      msgs.push({ role: 'assistant', content: r.content });
+      const results = [];
+      for (const u of uses) { const t = tools.find(x => x.name === u.name); let out, isErr = false; try { out = t ? await t.execute(u.input || {}) : 'Unknown tool'; } catch (e) { out = String(e?.message || e); isErr = true; } results.push({ type: 'tool_result', tool_use_id: u.id, content: typeof out === 'string' ? out : JSON.stringify(out ?? null).slice(0, 100000), is_error: isErr }); }
+      msgs.push({ role: 'user', content: results });
+    }
+    return { text };
+  }
+  sample.json = async (ask, opts = {}) => { const r = await sample(String(ask) + '\n\nReturn only valid JSON, no other text.', opts); const m = String(r.text).match(/[\[{][\s\S]*[\]}]/); if (!m) throw new Error('Claude did not return JSON'); return JSON.parse(m[0]); };
+  sample.limits = async () => ({ images: true });
+
+  /* ---- connectors (server-side API adapters) ---- */
+  const mcp = { async callTool(server, tool, input) { await ready; const r = await post('/api/mcp', { server, tool, input }); return { payload: r.payload ?? r }; } };
+
+  /* ---- user ---- */
+  const user = {
+    async isOwner() { await ready; return me?.role === 'Admin'; },
+    async me() { await ready; return { email: me?.email || '', name: me?.name || '' }; },
+    async id() { await ready; return me?.uid || ''; },
+    async profiles(ids) { const out = {}; for (const i of ids || []) if (i === me?.uid) out[i] = { name: me.name || me.email }; return out; }
+  };
+  const downloads = { async save({ filename, data }) { const a = document.createElement('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data])); a.download = filename || 'download'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); } };
+
+  const spaces = { db, sample, mcp, user, downloads };
+  window.claude = { use: async name => { await ready; return spaces[name] || null; } };
+  window.marzSignOut = async () => { try { await post('/api/auth', { action: 'logout' }); } catch {} location.reload(); };
+
+  /* admin link to server settings */
+  ready.then(u => { if (u?.role !== 'Admin') return; const a = document.createElement('a'); a.href = '/admin'; a.textContent = 'Server admin'; a.setAttribute('style', 'position:fixed;right:12px;bottom:12px;z-index:9000;background:#6b4fd8;color:#fff;padding:8px 12px;border-radius:8px;font:600 13px system-ui;text-decoration:none'); document.body.appendChild(a); });
+})();

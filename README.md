@@ -1,0 +1,36 @@
+# MARZ Artist Platform on Vercel (R&D prototype, M1)
+
+Same platform page as the claude.ai version, running on Vercel with MARZ's own API keys.
+Artists sign in with a MARZ login (no Claude account). It runs without anyone's computer on.
+
+## What works in this version
+- Sign-in with per-person logins (admin and artist roles), 14-day sessions, lockout after 8 bad tries
+- All platform data (tasks, prompt history, workflows on/off, backends switch, notes, QC reports, settings)
+- Claude chat, prompt check, Describe, QC analysis, reports, billed to the MARZ Claude API key
+  (Haiku for quick jobs, Sonnet by default, Fable only for admin "deep" calls)
+- Server admin page (/admin): people, API keys (encrypted, write-only), Claude spend per person
+
+## Not yet (next milestone, M2)
+- Generation through the Magnific / Higgsfield / fal APIs (the studio says "not connected" until then)
+- Frame.io, Slack and Google Sheets through their APIs (use the hot links meanwhile)
+- Importing the data from the claude.ai version
+
+## Deploy (about 15 minutes)
+1. Create a free account at vercel.com (Hobby: personal R&D only).
+2. Put this folder on GitHub (private repo) and in Vercel choose Add New > Project > Import it.
+   Or, without GitHub: install Node.js, open a terminal in this folder, run `npx vercel` and follow the prompts.
+3. In the Vercel project: Storage > Create > Upstash for Redis (free tier) > connect it to the project.
+   This adds the storage settings automatically.
+4. Settings > Environment Variables, add:
+   - SESSION_SECRET : 40+ random characters
+   - MASTER_KEY     : 40+ different random characters (encrypts the API keys; never change it after keys are saved)
+   - ADMIN_EMAIL    : your email
+   - ADMIN_PASSWORD : a strong password for your first sign-in
+5. Deployments > Redeploy. Open the site, sign in with ADMIN_EMAIL / ADMIN_PASSWORD.
+6. Press "Server admin" (bottom right) > paste the Claude API key > Save. Add people there.
+7. Set a monthly spend limit on the Claude API key in platform.claude.com.
+
+## Security notes
+- Keys live encrypted in storage (AES-256-GCM with MASTER_KEY) and are never sent to the browser.
+- Requests from other sites are refused; cookies are HttpOnly, Secure, SameSite=Lax.
+- Only admins can change access and settings; artists can only write their own data and shared work records.

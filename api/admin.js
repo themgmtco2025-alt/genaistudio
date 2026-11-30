@@ -1,0 +1,29 @@
+// Admin only: people (logins) and provider keys. Keys are write-only: never returned.
+import crypto from 'node:crypto';
+import { redis, guard, body, send, hashPw, setSecret, secretNames } from '../lib/core.js';
+
+export const PROVIDERS = {
+  ANTHROPIC_API_KEY: 'Claude API key',
+  MAGNIFIC_API_KEY: 'Magnific API key',
+  HIGGSFIELD_API_KEY: 'Higgsfield API key (ID:SECRET)',
+  FAL_KEY: 'fal API key',
+  FRAMEIO_TOKEN: 'Frame.io token',
+  SLACK_BOT_TOKEN: 'Slack bot token'
+};
+
+export default guard(async (req, res, s) => {
+  const b = await body(req); const act = b.action;
+  if (act === 'users') { const a = await redis('HGETALL', 'users') || []; const L = []; for (let i = 0; i < a.length; i += 2) { const u = JSON.parse(a[i + 1]); L.push({ uid: u.uid, email: u.email, name: u.name || '', role: u.role }); } return send(res, 200, { users: L }); }
+  if (act === 'adduser') {
+    const email = String(b.email || '').trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(res, 400, { error: 'A valid email, please.' });
+    const role = b.role === 'Admin' ? 'Admin' : 'Artist'; const pw = String(b.password || ''); if (pw.length < 10) return send(res, 400, { error: 'Password must be 10+ characters.' });
+    const old = await redis('HGET', 'users', email); const prev = old ? JSON.parse(old) : null;
+    const u = { uid: prev?.uid || 'u' + crypto.randomBytes(6).toString('hex'), email, name: String(b.name || prev?.name || '').slice(0, 80), role, pw: hashPw(pw), ts: Date.now() };
+    await redis('HSET', 'users', email, JSON.stringify(u)); return send(res, 200, { ok: true, uid: u.uid });
+  }
+  if (act === 'deluser') { const email = String(b.email || '').toLowerCase(); if (email === s.email) return send(res, 400, { error: 'You cannot remove yourself.' }); await redis('HDEL', 'users', email); return send(res, 200, { ok: true }); }
+  if (act === 'keys') { const set = new Set(await secretNames()); return send(res, 200, { keys: Object.entries(PROVIDERS).map(([k, label]) => ({ name: k, label, set: set.has(k) || !!process.env[k] })) }); }
+  if (act === 'setkey') { if (!PROVIDERS[b.name]) return send(res, 400, { error: 'Unknown key' }); await setSecret(b.name, String(b.value || '').trim()); return send(res, 200, { ok: true }); }
+  if (act === 'usage') { const month = new Date().toISOString().slice(0, 7); const a = await redis('HGETALL', 'usage:' + month) || []; const rows = []; for (let i = 0; i < a.length; i += 2) { const [uid, model] = a[i].split('|'); rows.push({ uid, model, usd: Number(a[i + 1]) }); } return send(res, 200, { month, rows }); }
+  send(res, 400, { error: 'Unknown action' });
+}, { admin: true });
