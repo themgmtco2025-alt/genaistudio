@@ -793,7 +793,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 40px
       <div class="card">
         <h2>Your connections</h2>
         <ul class="agenda" id="connList"></ul>
-        <div class="status">Connect or switch accounts in claude.ai Settings › Connectors, then press Test.</div>
+        <div class="status">On this site, services connect through the server (Server admin › Providers), not claude.ai Connectors.</div>
       </div>
     </div>
     <div>
@@ -2204,7 +2204,7 @@ function renderAdmin(){
   const C=[['Claude','__sample',{}],['Project manager · Artist Tasks','__pm',{}],['Higgsfield','balance',{}],['Magnific','account_balance',{}],['Slack','slack_search_channels',{keywords:['katie'],natural_language_query:'',limit:1,response_format:'concise'}],['Google Sheets','get_values',{spreadsheetId:ACCOUNTS_ID,range:"'Accounts'!A1:A1"}]];
   $('connList').innerHTML = C.map(([sv])=>`<li style="grid-template-columns:minmax(0,1fr) auto auto"><span><b>${esc(SVL(sv))}</b><div class="sub" id="cs-${sv.replace(/\s/g,'')}">Not tested</div></span><span></span><button class="btn sm" type="button" data-test="${esc(sv)}">Test</button></li>`).join('');
   $('connList').onclick=async e=>{ const b=e.target.closest('[data-test]'); if(!b) return; const c=C.find(x=>x[0]===b.dataset.test); const el=$('cs-'+c[0].replace(/\s/g,'')); el.textContent='Testing…';
-    try{ if(c[1]==='__pm'){ const r=await pmTest(); el.textContent=r.msg; el.style.color=r.ok?'#7ee2a8':'var(--red)'; return; } if(c[1]==='__sample'){ const ok=await claudeCheck(true); if(!ok) throw {message:claudeLast||'not allowed'}; el.textContent='Connected'; el.style.color='#7ee2a8'; return; } if(!mcp) throw {message:'connectors unavailable in this view'}; await mcp.callTool(c[0],c[1],c[2]); el.textContent='Connected'; el.style.color='#7ee2a8'; delete missing[c[0]]; connBadge(); }catch(err){ el.textContent=isMissingErr(err)?'Not connected: add it in claude.ai Settings › Connectors':(err?.message||'Failed'); el.style.color='var(--red)'; } };
+    try{ if(c[1]==='__pm'){ const r=await pmTest(); el.textContent=r.msg; el.style.color=r.ok?'#7ee2a8':'var(--red)'; return; } if(c[1]==='__sample'){ const ok=await claudeCheck(true); if(!ok) throw {message:claudeLast||'not allowed'}; el.textContent='Connected'; el.style.color='#7ee2a8'; return; } if(!mcp) throw {message:'connectors unavailable in this view'}; await mcp.callTool(c[0],c[1],c[2]); el.textContent='Connected'; el.style.color='#7ee2a8'; delete missing[c[0]]; connBadge(); }catch(err){ el.textContent=isMissingErr(err)?'Not connected on this site yet. Server connections for this service are the next build step.':(err?.message||'Failed'); el.style.color='var(--red)'; } };
   renderQueue(); renderUsage();
 }
 let requests=[];
@@ -3021,7 +3021,7 @@ $('tkTable').addEventListener('click',e=>{ const b=e.target.closest('[data-tkdel
 $('tkUrlSave').addEventListener('click',async()=>{ const m=$('tkUrl').value.match(/[-\w]{25,}/); if(!m){ $('tkStatus').textContent='That does not look like a Google Sheet link.'; return; } tkSheet={id:m[0],fixed:true}; try{ await db.collection('settings').doc('tasksrc').set({sheetId:m[0],ts:Date.now()}); }catch{} try{ const has=(links||[]).find(l=>/project manager/i.test(l.name||'')); if(!has) await db.collection('links').doc('lpm').set({name:'Project Manager',url:'https://docs.google.com/spreadsheets/d/'+m[0]+'/edit',order:0}); }catch{} loadTasks(); });
 async function pmTest(){
   if(!tkSheet.id) return {ok:false,msg:'No project manager sheet is set. Paste its link under Connect the project manager.'};
-  if(!mcp || missing['Google Sheets']) return {ok:false,msg:(team.shared&&!isAdmin)?'You are on the team connection: tasks come from the copy the admin page saved.':'Google Sheets is not connected for you. Connect it in claude.ai Settings › Connectors.'};
+  if(!mcp || missing['Google Sheets']) return {ok:false,msg:(team.shared&&!isAdmin)?'You are on the team connection: tasks come from the copy the admin page saved.':'Google Sheets is not connected on this site yet (next build step).'};
   try{ const r=await Promise.race([mcp.callTool('Google Sheets','get_values',{spreadsheetId:tkSheet.id,range:"'Artist Tasks'!A1:Z3"}),new Promise((_,no)=>setTimeout(()=>no({message:'Google Sheets did not answer in 20 seconds'}),20000))]);
     const p=unwrapP(r); const t=typeof p==='string'?p:JSON.stringify(p||''); if(/permission denied|not found|unable to parse range|error/i.test(t) && !/"values"/.test(t)) throw {message:t.slice(0,160)};
     const v=vals(r); return v.length?{ok:true,msg:'Connected. Artist Tasks tab found with columns: '+v.find(x=>x.filter(Boolean).length>=2)?.filter(Boolean).slice(0,8).join(', ')}:{ok:true,msg:'Connected. The Artist Tasks tab is there but empty: add the header row.'}; }
