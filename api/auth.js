@@ -15,10 +15,14 @@ export default guard(async (req, res) => {
     const lockKey = 'fail:' + email; const fails = Number(await redis('GET', lockKey) || 0);
     if (fails >= 8) return send(res, 429, { error: 'Too many attempts. Try again in 15 minutes.' });
     let u = await getUser(email);
-    if (!u && email === String(process.env.ADMIN_EMAIL || '').toLowerCase() && process.env.ADMIN_PASSWORD && pw === process.env.ADMIN_PASSWORD) {
-      u = { uid: 'u' + crypto.randomBytes(6).toString('hex'), email, name: 'Admin', role: 'Admin', pw: hashPw(pw), ts: Date.now() };
+    // ADMIN_EMAIL + ADMIN_PASSWORD in Vercel always let the main admin in (and act as their recovery key).
+    const clean = v => String(v || '').trim().replace(/^(['"])(.*)\1$/, '$2');
+    const aEmail = clean(process.env.ADMIN_EMAIL).toLowerCase(), aPw = clean(process.env.ADMIN_PASSWORD);
+    if (email === aEmail && aPw && pw === aPw && (!u || !u.pw || !checkPw(pw, u.pw))) {
+      u = u ? { ...u, role: 'Admin', pw: hashPw(pw) } : { uid: 'u' + crypto.randomBytes(6).toString('hex'), email, name: 'Admin', role: 'Admin', pw: hashPw(pw), ts: Date.now() };
       await redis('HSET', 'users', email, JSON.stringify(u));
     }
+    if (!u || !u.pw) console.log('login: no usable account', JSON.stringify({ adminEmailSet: !!aEmail, adminEmailMatches: email === aEmail, adminPasswordSet: !!aPw, userExists: !!u }));
     if (!u || !u.pw || !checkPw(pw, u.pw)) { await redis('SET', lockKey, String(fails + 1), 'EX', '900'); return send(res, 401, { error: 'Email or password is wrong.' }); }
     await redis('DEL', lockKey);
     res.setHeader('Set-Cookie', cookie(makeSession(u)));
