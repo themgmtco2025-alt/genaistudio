@@ -17,7 +17,8 @@
     w.addEventListener('click', e => { const b = e.target.closest('[data-eye]'); if (!b) return; const i = b.parentElement.querySelector('input'); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.innerHTML = show ? EYEOFF : EYE; b.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); });
     return w;
   }
-  const signedIn = (w, user, done) => { me = user; w.remove(); try { localStorage.removeItem('marz-signed-out'); } catch {} done(); };
+  const nextUrl = (() => { const n = new URLSearchParams(location.search).get('next') || ''; return /^\/(files|admin)(\?|$)/.test(n) ? n : ''; })();
+  const signedIn = (w, user, done) => { if (nextUrl) { location.replace(nextUrl); return; } me = user; w.remove(); try { localStorage.removeItem('marz-signed-out'); } catch {} done(); };
   function resetUI(token) {
     return new Promise(done => {
       const w = overlay(card('<p style="margin:0;color:#bbb">Choose a new password (10+ characters).</p>' + pwField('p', 'New password', 'new-password') + pwField('p2', 'Type it again', 'new-password') + '<button style="padding:10px;font-weight:600">Save and sign in</button>'));
@@ -134,6 +135,7 @@
     if (!u) return;
     const bar = document.createElement('div'); bar.setAttribute('style', 'position:fixed;right:12px;bottom:12px;z-index:9000;display:flex;gap:8px');
     const st = 'color:#fff;padding:8px 12px;border-radius:8px;font:600 13px system-ui;text-decoration:none;border:0;cursor:pointer';
+    const fl = document.createElement('a'); fl.href = '/files'; fl.textContent = 'Files'; fl.setAttribute('style', st + ';background:#ff5a36'); bar.appendChild(fl);
     const pw = document.createElement('button'); pw.textContent = 'Password'; pw.setAttribute('style', st + ';background:#3a3548'); pw.onclick = () => window.marzChangePassword(); bar.appendChild(pw);
     if (u.role === 'Admin') { const a = document.createElement('a'); a.href = '/admin'; a.textContent = 'Server admin'; a.setAttribute('style', st + ';background:#6b4fd8'); bar.appendChild(a); }
     document.body.appendChild(bar);

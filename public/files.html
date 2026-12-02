@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MARZ GenAI Studio · Files</title>
+<style>
+:root{--bg:#16141c;--card:#211e2a;--line:#33303d;--text:#eee;--sub:#aaa;--hot:#ff5a36;--ok:#7ee2a8;--bad:#f99;--accent:#b9a6ff}
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:24px;max-width:1100px;margin:auto;visibility:hidden}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}a{color:var(--accent)}.sub{color:var(--sub);font-size:13px}
+section{background:var(--card);border-radius:10px;padding:16px;margin-top:14px}
+input,select,button,textarea{padding:7px 9px;font-size:14px;background:#0d0c11;color:var(--text);border:1px solid var(--line);border-radius:6px}
+button{cursor:pointer;background:#2c2838}button.hot{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#drop{border:2px dashed var(--line);border-radius:10px;padding:28px;text-align:center;margin-top:10px;cursor:pointer}#drop.over{border-color:var(--hot);background:#2a1c1a}
+.up{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+progress{width:100%;height:10px;accent-color:var(--hot)}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;vertical-align:middle}
+td.n{word-break:break-all}tr.hl{background:#2e2540}.act{display:flex;gap:6px;flex-wrap:wrap}.act button{padding:4px 8px;font-size:13px}
+#prev{margin-top:10px}#prev img,#prev video{max-width:100%;max-height:60vh;border-radius:8px;background:#000}
+dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(460px,92vw)}dialog::backdrop{background:#0009}
+dialog label{display:block;margin-top:10px}dialog select,dialog textarea{width:100%}
+</style></head><body>
+<h1>Files</h1><p class="sub"><a href="/">Back to GenAI Studio</a> · Large files go straight to MARZ's private Google Cloud storage. Links you open here expire after an hour.</p>
+
+<section><h2>Upload</h2>
+<div class="row"><label>Project <input id="proj" list="projList" placeholder="e.g. FOX_KG" required></label><datalist id="projList"></datalist><label>Shot <input id="shot" placeholder="e.g. SH025 (optional)"></label><label style="flex:1;min-width:200px">Note <input id="note" placeholder="optional" style="width:100%"></label></div>
+<div id="drop" tabindex="0" role="button" aria-label="Choose files to upload">Drop files here, or click to choose. Any size; big files resume if the connection drops.<input id="pick" type="file" multiple hidden></div>
+<div id="ups"></div></section>
+
+<section><div class="row" style="justify-content:space-between"><h2 style="margin:0">All files</h2><div class="row"><select id="filter"><option value="">All projects</option></select><button id="refresh" type="button">Refresh</button></div></div>
+<div id="prev"></div><table id="list"><thead><tr><th>Name</th><th>Project / shot</th><th>Size</th><th>By</th><th>When</th><th></th></tr></thead><tbody></tbody></table><p id="lst" class="sub" role="status"></p></section>
+
+<dialog id="sd"><form method="dialog" id="sf"><h2 id="sdT">Share to Slack</h2>
+<label>Channel <select id="sdCh" required><option value="">Loading channels…</option></select></label>
+<label>Message <textarea id="sdMsg" rows="3" placeholder="optional"></textarea></label>
+<label id="sdAttWrap"><input type="checkbox" id="sdAtt"> Attach the file itself (50 MB or less). Otherwise Slack gets a link that opens it here.</label>
+<p id="sdSt" class="sub" role="status"></p>
+<div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" id="sdX">Cancel</button><button class="hot" id="sdGo">Post to Slack</button></div></form></dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api=async(action,d)=>{const r=await fetch('/api/files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...d})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;};
+const size=n=>n>=1073741824?(n/1073741824).toFixed(2)+' GB':n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+let me=null,files=[];
+const want=new URLSearchParams(location.search).get('f');
+
+/* ---- uploads: resumable, chunked, straight to Google Cloud ---- */
+async function upload(file){
+  const row=document.createElement('div');row.className='up';row.innerHTML=`<span class="n">${esc(file.name)} <span class="sub">${size(file.size)}</span></span><progress max="100" value="0"></progress><span class="sub st">Starting…</span>`;$('ups').prepend(row);
+  const bar=row.querySelector('progress'),st=row.querySelector('.st');
+  try{
+    const {id,session,chunk}=await api('start',{name:file.name,size:file.size,type:file.type,project:$('proj').value,shot:$('shot').value,note:$('note').value,byName:me?.name||''});
+    let off=0,tries=0;
+    while(off<file.size){
+      const end=Math.min(off+chunk,file.size);
+      try{
+        const r=await put(session,file.slice(off,end),`bytes ${off}-${end-1}/${file.size}`,p=>{bar.value=((off+p)/file.size)*100;});
+        if(r.status===308){const rg=r.range;off=rg?Number(rg.split('-')[1])+1:end;}else if(r.status===200||r.status===201){off=file.size;}else throw new Error('Google Cloud said '+r.status);
+        tries=0;bar.value=off/file.size*100;st.textContent=Math.floor(bar.value)+'%';
+      }catch(e){
+        if(++tries>6)throw e; st.textContent='Connection dropped, resuming…'; await new Promise(o=>setTimeout(o,1500*tries));
+        const q=await put(session,null,`bytes */${file.size}`).catch(()=>null); // ask how much arrived
+        if(q&&(q.status===200||q.status===201))off=file.size;else if(q&&q.status===308)off=q.range?Number(q.range.split('-')[1])+1:0;
+      }
+    }
+    st.textContent='Finishing…';await api('complete',{id});st.textContent='Done';st.style.color='var(--ok)';load();
+  }catch(e){st.textContent=e.message.includes('Failed to fetch')||e.message==='Network error'?'Upload blocked: the storage bucket needs its CORS setting (ask Claude/admin).':e.message;st.style.color='var(--bad)';}
+}
+function put(url,blob,range,onp){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',url);x.setRequestHeader('Content-Range',range);if(onp)x.upload.onprogress=e=>onp(e.loaded);x.onload=()=>ok({status:x.status,range:(x.getResponseHeader('Range')||'').replace('bytes=','')});x.onerror=()=>no(new Error('Network error'));x.send(blob);});}
+function pickFiles(list){if(!$('proj').value.trim()){$('proj').focus();$('proj').reportValidity();return;}(async()=>{for(const f of list)await upload(f);})();}
+$('drop').onclick=()=>$('pick').click();$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('pick').click();}};
+$('pick').onchange=e=>{pickFiles([...e.target.files]);e.target.value='';};
+['dragenter','dragover'].forEach(t=>$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('over');}));
+['dragleave','drop'].forEach(t=>$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.remove('over');}));
+$('drop').addEventListener('drop',e=>pickFiles([...e.dataTransfer.files]));
+window.addEventListener('beforeunload',e=>{if([...document.querySelectorAll('.up .st')].some(s=>/%|Starting|resuming|Finishing/.test(s.textContent))){e.preventDefault();e.returnValue='';}});
+
+/* ---- list ---- */
+async function load(){
+  try{const r=await api('list',{project:$('filter').value});files=r.files;
+    const cur=$('filter').value;$('filter').innerHTML='<option value="">All projects</option>'+r.projects.map(p=>`<option${p===cur?' selected':''}>${esc(p)}</option>`).join('');$('projList').innerHTML=r.projects.map(p=>`<option value="${esc(p)}">`).join('');
+    $('list').tBodies[0].innerHTML=files.map(f=>`<tr data-id="${esc(f.id)}"${f.id===want?' class="hl"':''}><td class="n">${esc(f.name)}${f.status!=='ready'?' <span class="sub">(uploading)</span>':''}${f.note?`<div class="sub">${esc(f.note)}</div>`:''}</td><td>${esc(f.project)}${f.shot?' / '+esc(f.shot):''}</td><td>${size(f.size)}</td><td>${esc(f.by)}</td><td>${esc(new Date(f.ts).toLocaleString())}</td><td>${f.status==='ready'?`<div class="act"><button data-a="view">View</button><button data-a="dl">Download</button><button data-a="slack">Slack</button><button data-a="copy">Copy link</button>${(f.byUid===me?.uid||me?.role==='Admin')?'<button data-a="del">Delete</button>':''}</div>`:''}</td></tr>`).join('');
+    $('lst').textContent=files.length?'':'No files yet.';
+    if(want&&files.some(f=>f.id===want&&f.status==='ready')){view(want);}
+  }catch(e){$('lst').textContent=e.message;}
+}
+async function view(id){const f=files.find(x=>x.id===id);$('prev').innerHTML='<p class="sub">Opening…</p>';try{const {url}=await api('link',{id});const t=f?.type||'';$('prev').innerHTML=(t.startsWith('image/')?`<img src="${esc(url)}" alt="${esc(f.name)}">`:t.startsWith('video/')?`<video src="${esc(url)}" controls playsinline></video>`:`<p><a href="${esc(url)}" target="_blank" rel="noopener">Open ${esc(f?.name||'file')}</a> <span class="sub">(this type has no preview)</span></p>`)+`<p class="sub">${esc(f?.name||'')} <button type="button" id="prevX">Close</button></p>`;$('prevX').onclick=()=>{$('prev').innerHTML='';};$('prev').scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){$('prev').innerHTML='<p class="sub">'+esc(e.message)+'</p>';}}
+$('list').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('tr').dataset.id,f=files.find(x=>x.id===id),a=b.dataset.a;
+  try{if(a==='view')return view(id);
+    if(a==='dl'){const {url}=await api('link',{id,download:true});location.href=url;return;}
+    if(a==='copy'){await navigator.clipboard.writeText(location.origin+'/files?f='+id);b.textContent='Copied';setTimeout(()=>b.textContent='Copy link',1500);return;}
+    if(a==='del'){if(!confirm('Delete '+f.name+' from Google Cloud? This cannot be undone.'))return;await api('delete',{id});load();return;}
+    if(a==='slack')return openSlack(f);
+  }catch(err){$('lst').textContent=err.message;}});
+$('filter').onchange=load;$('refresh').onclick=load;
+
+/* ---- Slack ---- */
+let shareFile=null,chans=null;
+async function openSlack(f){shareFile=f;$('sdT').textContent='Share '+f.name+' to Slack';$('sdSt').textContent='';$('sdAtt').checked=false;$('sdAtt').disabled=f.size>50*1048576;$('sdAttWrap').style.opacity=f.size>50*1048576?.5:1;$('sd').showModal();
+  if(!chans){try{chans=(await api('slack_channels')).channels;$('sdCh').innerHTML='<option value="">Pick a channel</option>'+chans.map(c=>`<option value="${esc(c.id)}">${c.private?'🔒 ':'#'}${esc(c.name)}${c.member?'':' (bot not in channel)'}</option>`).join('');}catch(e){$('sdCh').innerHTML='<option value="">Slack not available</option>';$('sdSt').textContent=e.message;}}}
+$('sdX').onclick=()=>$('sd').close();
+$('sf').addEventListener('submit',async e=>{e.preventDefault();$('sdGo').disabled=true;$('sdSt').textContent='Posting…';try{const r=await api('slack_share',{id:shareFile.id,channel:$('sdCh').value,message:$('sdMsg').value,attach:$('sdAtt').checked,byName:me?.name||''});$('sdSt').textContent='Posted'+(r.mode==='file'?' with the file attached.':' as a link.')+(r.note?' '+r.note:'');setTimeout(()=>$('sd').close(),1400);}catch(err){$('sdSt').textContent=err.message;}$('sdGo').disabled=false;});
+
+(async()=>{try{const m=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"action":"me"}'}).then(r=>r.json());if(!m?.user){location.replace('/?next='+encodeURIComponent('/files'+location.search));return;}me=m.user;}catch{location.replace('/');return;}document.body.style.visibility='visible';load();})();
+</script></body></html>
