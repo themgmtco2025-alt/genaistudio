@@ -22,6 +22,13 @@ export default guard(async (req, res, s) => {
     await redis('HSET', 'users', email, JSON.stringify(u)); return send(res, 200, { ok: true, uid: u.uid });
   }
   if (act === 'deluser') { const email = String(b.email || '').toLowerCase(); if (email === s.email) return send(res, 400, { error: 'You cannot remove yourself.' }); await redis('HDEL', 'users', email); return send(res, 200, { ok: true }); }
+  if (act === 'resetlink') {
+    const email = String(b.email || '').toLowerCase(); if (!await redis('HGET', 'users', email)) return send(res, 404, { error: 'No such person.' });
+    const token = crypto.randomBytes(24).toString('base64url');
+    await redis('SET', 'reset:' + crypto.createHash('sha256').update(token).digest('hex'), email, 'EX', '86400');
+    const host = req.headers['x-forwarded-host'] || req.headers.host;
+    return send(res, 200, { link: 'https://' + host + '/?reset=' + token });
+  }
   if (act === 'keys') { const set = new Set(await secretNames()); return send(res, 200, { keys: Object.entries(PROVIDERS).map(([k, label]) => ({ name: k, label, set: set.has(k) || !!process.env[k] })) }); }
   if (act === 'setkey') { if (!PROVIDERS[b.name]) return send(res, 400, { error: 'Unknown key' }); await setSecret(b.name, String(b.value || '').trim()); return send(res, 200, { ok: true }); }
   if (act === 'usage') { const month = new Date().toISOString().slice(0, 7); const a = await redis('HGETALL', 'usage:' + month) || []; const rows = []; for (let i = 0; i < a.length; i += 2) { const [uid, model] = a[i].split('|'); rows.push({ uid, model, usd: Number(a[i + 1]) }); } return send(res, 200, { month, rows }); }

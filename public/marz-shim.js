@@ -4,21 +4,54 @@
   const post = async (url, data) => { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(data || {}) }); let j = {}; try { j = await r.json(); } catch {} if (!r.ok) { const e = new Error(j.error || ('HTTP ' + r.status)); e.code = j.code || (r.status === 401 ? 'signed_out' : r.status === 429 ? 'rate_limited' : 'error'); e.status = r.status; throw e; } return j; };
   let me = null;
 
-  /* ---- sign-in screen ---- */
+  /* ---- sign-in screen (sign in, reset from an admin's link, change password) ---- */
+  const EYE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYEOFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17.9 17.9A10 10 0 0 1 12 19c-7 0-11-7-11-7a18 18 0 0 1 5.1-5.9M9.9 5.2A9 9 0 0 1 12 5c7 0 11 7 11 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/></svg>';
+  const pwField = (name, label, ac) => `<label>${label}<span style="position:relative;display:block"><input name="${name}" type="password" autocomplete="${ac}" required style="width:100%;padding:8px 38px 8px 8px;box-sizing:border-box"><button type="button" data-eye aria-label="Show password" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;color:#888;padding:4px">${EYE}</button></span></label>`;
+  const card = inner => `<form style="background:#211e2a;color:#eee;padding:28px;border-radius:12px;width:min(360px,92vw);display:grid;gap:12px;box-sizing:border-box"><h1 style="margin:0;font-size:22px">MARZ GenAI Studio</h1>${inner}<div role="status" style="color:#f88;min-height:1em"></div></form>`;
+  const linkBtn = 'background:none;border:0;color:#b9a6ff;cursor:pointer;padding:0;font:inherit;text-align:left';
+  function overlay(html) {
+    const w = document.createElement('div');
+    w.setAttribute('style', 'position:fixed;inset:0;z-index:10000;background:#16141ccc;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif');
+    w.innerHTML = html; document.body.appendChild(w);
+    w.addEventListener('click', e => { const b = e.target.closest('[data-eye]'); if (!b) return; const i = b.parentElement.querySelector('input'); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.innerHTML = show ? EYEOFF : EYE; b.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); });
+    return w;
+  }
+  const signedIn = (w, user, done) => { me = user; w.remove(); try { localStorage.removeItem('marz-signed-out'); } catch {} done(); };
+  function resetUI(token) {
+    return new Promise(done => {
+      const w = overlay(card('<p style="margin:0;color:#bbb">Choose a new password (10+ characters).</p>' + pwField('p', 'New password', 'new-password') + pwField('p2', 'Type it again', 'new-password') + '<button style="padding:10px;font-weight:600">Save and sign in</button>'));
+      w.style.background = '#16141c';
+      const f = w.querySelector('form'), st = w.querySelector('[role=status]');
+      f.addEventListener('submit', async ev => { ev.preventDefault(); st.textContent = ''; if (f.p.value !== f.p2.value) { st.textContent = 'The two passwords do not match.'; return; } try { const r = await post('/api/auth', { action: 'reset', token, password: f.p.value }); history.replaceState(null, '', location.pathname + location.hash); signedIn(w, r.user, done); } catch (e) { st.textContent = e.message; } });
+      setTimeout(() => f.p.focus(), 50);
+    });
+  }
   function loginUI() {
     return new Promise(done => {
-      const w = document.createElement('div');
-      w.setAttribute('style', 'position:fixed;inset:0;z-index:10000;background:#16141c;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif');
-      w.innerHTML = '<form style="background:#211e2a;color:#eee;padding:28px;border-radius:12px;width:min(360px,92vw);display:grid;gap:12px"><h1 style="margin:0;font-size:22px">MARZ GenAI Studio</h1><label>Email<br><input name="e" type="email" autocomplete="username" required style="width:100%;padding:8px"></label><label>Password<br><input name="p" type="password" autocomplete="current-password" required style="width:100%;padding:8px"></label><button style="padding:10px;font-weight:600">Sign in</button><a id="gSignIn" href="/api/google" hidden style="display:block;text-align:center;padding:10px;border-radius:6px;background:#fff;color:#222;font-weight:600;text-decoration:none">Sign in with Google</a><div role="status" style="color:#f88;min-height:1em"></div></form>';
-      document.body.appendChild(w);
+      const w = overlay(card('<label>Email<br><input name="e" type="email" autocomplete="username" required style="width:100%;padding:8px;box-sizing:border-box"></label>' + pwField('p', 'Password', 'current-password') + `<button style="padding:10px;font-weight:600">Sign in</button><a id="gSignIn" href="/api/google" hidden style="display:block;text-align:center;padding:10px;border-radius:6px;background:#fff;color:#222;font-weight:600;text-decoration:none">Sign in with Google</a><button type="button" id="forgot" style="${linkBtn}">Forgot password?</button><p id="forgotMsg" hidden style="margin:0;color:#bbb;font-size:13px">Ask an admin for a reset link (Server admin › People › Reset link). If your email is a Gmail or Google account, you can also use Sign in with Google.</p>`));
+      w.style.background = '#16141c';
       const f = w.querySelector('form'), st = w.querySelector('[role=status]');
       const qs = new URLSearchParams(location.search).get('signin'); if (qs) { st.textContent = qs; history.replaceState(null, '', location.pathname + location.hash); }
-      post('/api/auth', { action: 'config' }).then(c => { if (c.google) { const g = w.querySelector('#gSignIn'); g.hidden = false; } }).catch(() => {});
-      f.addEventListener('submit', async ev => { ev.preventDefault(); st.textContent = ''; try { const r = await post('/api/auth', { action: 'login', email: f.e.value, password: f.p.value }); me = r.user; w.remove(); try { localStorage.removeItem('marz-signed-out'); } catch {} done(); } catch (e) { st.textContent = e.message; } });
+      post('/api/auth', { action: 'config' }).then(c => { if (c.google) w.querySelector('#gSignIn').hidden = false; }).catch(() => {});
+      w.querySelector('#forgot').onclick = () => { w.querySelector('#forgotMsg').hidden = false; };
+      f.addEventListener('submit', async ev => { ev.preventDefault(); st.textContent = ''; try { const r = await post('/api/auth', { action: 'login', email: f.e.value, password: f.p.value }); signedIn(w, r.user, done); } catch (e) { st.textContent = e.message; } });
       setTimeout(() => f.e.focus(), 50);
     });
   }
-  const ready = (async () => { try { me = (await post('/api/auth', { action: 'me' })).user; } catch {} if (!me) await loginUI(); return me; })();
+  window.marzChangePassword = () => {
+    const hasPw = me?.hasPw !== false;
+    const w = overlay(card('<p style="margin:0;color:#bbb">' + (hasPw ? 'Change your password.' : 'You sign in with Google. You can also set a password.') + '</p>' + (hasPw ? pwField('c', 'Current password', 'current-password') : '') + pwField('p', 'New password (10+)', 'new-password') + pwField('p2', 'Type it again', 'new-password') + `<div style="display:flex;gap:8px"><button style="padding:10px;font-weight:600;flex:1">Save</button><button type="button" data-x style="padding:10px">Cancel</button></div>`));
+    const f = w.querySelector('form'), st = w.querySelector('[role=status]');
+    w.querySelector('[data-x]').onclick = () => w.remove();
+    f.addEventListener('submit', async ev => { ev.preventDefault(); st.textContent = ''; if (f.p.value !== f.p2.value) { st.textContent = 'The two passwords do not match.'; return; } try { await post('/api/auth', { action: 'changepw', current: f.c?.value || '', password: f.p.value }); if (me) me.hasPw = true; st.style.color = '#7ee2a8'; st.textContent = 'Password saved.'; setTimeout(() => w.remove(), 1200); } catch (e) { st.style.color = '#f88'; st.textContent = e.message; } });
+  };
+  const resetToken = new URLSearchParams(location.search).get('reset');
+  const ready = (async () => {
+    if (resetToken) { await resetUI(resetToken); return me; }
+    try { me = (await post('/api/auth', { action: 'me' })).user; } catch {}
+    if (!me) await loginUI(); return me;
+  })();
 
   /* ---- db ---- */
   const subs = new Set();
@@ -97,5 +130,12 @@
   window.marzSignOut = async () => { try { await post('/api/auth', { action: 'logout' }); } catch {} location.reload(); };
 
   /* admin link to server settings */
-  ready.then(u => { if (u?.role !== 'Admin') return; const a = document.createElement('a'); a.href = '/admin'; a.textContent = 'Server admin'; a.setAttribute('style', 'position:fixed;right:12px;bottom:12px;z-index:9000;background:#6b4fd8;color:#fff;padding:8px 12px;border-radius:8px;font:600 13px system-ui;text-decoration:none'); document.body.appendChild(a); });
+  ready.then(u => {
+    if (!u) return;
+    const bar = document.createElement('div'); bar.setAttribute('style', 'position:fixed;right:12px;bottom:12px;z-index:9000;display:flex;gap:8px');
+    const st = 'color:#fff;padding:8px 12px;border-radius:8px;font:600 13px system-ui;text-decoration:none;border:0;cursor:pointer';
+    const pw = document.createElement('button'); pw.textContent = 'Password'; pw.setAttribute('style', st + ';background:#3a3548'); pw.onclick = () => window.marzChangePassword(); bar.appendChild(pw);
+    if (u.role === 'Admin') { const a = document.createElement('a'); a.href = '/admin'; a.textContent = 'Server admin'; a.setAttribute('style', st + ';background:#6b4fd8'); bar.appendChild(a); }
+    document.body.appendChild(bar);
+  });
 })();
