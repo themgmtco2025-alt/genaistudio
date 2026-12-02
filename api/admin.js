@@ -16,9 +16,9 @@ export default guard(async (req, res, s) => {
   if (act === 'users') { const a = await redis('HGETALL', 'users') || []; const L = []; for (let i = 0; i < a.length; i += 2) { const u = JSON.parse(a[i + 1]); L.push({ uid: u.uid, email: u.email, name: u.name || '', role: u.role }); } return send(res, 200, { users: L }); }
   if (act === 'adduser') {
     const email = String(b.email || '').trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(res, 400, { error: 'A valid email, please.' });
-    const role = b.role === 'Admin' ? 'Admin' : 'Artist'; const pw = String(b.password || ''); if (pw.length < 10) return send(res, 400, { error: 'Password must be 10+ characters.' });
+    const role = b.role === 'Admin' ? 'Admin' : 'Artist'; const pw = String(b.password || ''); if (pw && pw.length < 10) return send(res, 400, { error: 'Password must be 10+ characters, or leave it empty for Google sign-in only.' });
     const old = await redis('HGET', 'users', email); const prev = old ? JSON.parse(old) : null;
-    const u = { uid: prev?.uid || 'u' + crypto.randomBytes(6).toString('hex'), email, name: String(b.name || prev?.name || '').slice(0, 80), role, pw: hashPw(pw), ts: Date.now() };
+    const u = { uid: prev?.uid || 'u' + crypto.randomBytes(6).toString('hex'), email, name: String(b.name || prev?.name || '').slice(0, 80), role, pw: pw ? hashPw(pw) : (prev?.pw || null), ts: Date.now() };
     await redis('HSET', 'users', email, JSON.stringify(u)); return send(res, 200, { ok: true, uid: u.uid });
   }
   if (act === 'deluser') { const email = String(b.email || '').toLowerCase(); if (email === s.email) return send(res, 400, { error: 'You cannot remove yourself.' }); await redis('HDEL', 'users', email); return send(res, 200, { ok: true }); }

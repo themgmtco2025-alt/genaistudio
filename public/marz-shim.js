@@ -9,9 +9,11 @@
     return new Promise(done => {
       const w = document.createElement('div');
       w.setAttribute('style', 'position:fixed;inset:0;z-index:10000;background:#16141c;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif');
-      w.innerHTML = '<form style="background:#211e2a;color:#eee;padding:28px;border-radius:12px;width:min(360px,92vw);display:grid;gap:12px"><h1 style="margin:0;font-size:22px">MARZ GenAI Studio</h1><label>Email<br><input name="e" type="email" autocomplete="username" required style="width:100%;padding:8px"></label><label>Password<br><input name="p" type="password" autocomplete="current-password" required style="width:100%;padding:8px"></label><button style="padding:10px;font-weight:600">Sign in</button><div role="status" style="color:#f88;min-height:1em"></div></form>';
+      w.innerHTML = '<form style="background:#211e2a;color:#eee;padding:28px;border-radius:12px;width:min(360px,92vw);display:grid;gap:12px"><h1 style="margin:0;font-size:22px">MARZ GenAI Studio</h1><label>Email<br><input name="e" type="email" autocomplete="username" required style="width:100%;padding:8px"></label><label>Password<br><input name="p" type="password" autocomplete="current-password" required style="width:100%;padding:8px"></label><button style="padding:10px;font-weight:600">Sign in</button><a id="gSignIn" href="/api/google" hidden style="display:block;text-align:center;padding:10px;border-radius:6px;background:#fff;color:#222;font-weight:600;text-decoration:none">Sign in with Google</a><div role="status" style="color:#f88;min-height:1em"></div></form>';
       document.body.appendChild(w);
       const f = w.querySelector('form'), st = w.querySelector('[role=status]');
+      const qs = new URLSearchParams(location.search).get('signin'); if (qs) { st.textContent = qs; history.replaceState(null, '', location.pathname + location.hash); }
+      post('/api/auth', { action: 'config' }).then(c => { if (c.google) { const g = w.querySelector('#gSignIn'); g.hidden = false; } }).catch(() => {});
       f.addEventListener('submit', async ev => { ev.preventDefault(); st.textContent = ''; try { const r = await post('/api/auth', { action: 'login', email: f.e.value, password: f.p.value }); me = r.user; w.remove(); try { localStorage.removeItem('marz-signed-out'); } catch {} done(); } catch (e) { st.textContent = e.message; } });
       setTimeout(() => f.e.focus(), 50);
     });

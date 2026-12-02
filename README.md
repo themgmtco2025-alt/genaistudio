@@ -43,3 +43,10 @@ Artists sign in with a MARZ login (no Claude account). It runs without anyone's 
 - Keys live encrypted in storage (AES-256-GCM with MASTER_KEY) and are never sent to the browser.
 - Requests from other sites are refused; cookies are HttpOnly, Secure, SameSite=Lax.
 - Only admins can change access and settings; artists can only write their own data and shared work records.
+
+## Sign in with Google (optional)
+1. Google Cloud console (project genaistudio) > APIs & Services > OAuth consent screen: External, app name "MARZ GenAI Studio", your email; add yourself as a test user (or publish).
+2. APIs & Services > Credentials > Create credentials > OAuth client ID > Web application.
+   Authorized redirect URI: https://YOUR-SITE.vercel.app/api/google
+3. In Vercel add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET (Sensitive), linked to genaistudio, then redeploy.
+Only emails added in Server admin > People (plus ADMIN_EMAIL) can get in. A password is optional for them.

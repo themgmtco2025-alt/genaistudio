@@ -7,6 +7,7 @@ async function getUser(email) { const v = await redis('HGET', 'users', email); r
 export default guard(async (req, res) => {
   const b = await body(req); const act = b.action;
   if (act === 'me') { const s = readSession(req); if (!s) return send(res, 200, { user: null }); const u = await getUser(s.email); if (!u) return send(res, 200, { user: null }); return send(res, 200, { user: { uid: u.uid, email: u.email, name: u.name || '', role: u.role } }); }
+  if (act === 'config') return send(res, 200, { google: !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) });
   if (act === 'logout') { res.setHeader('Set-Cookie', cookie('')); return send(res, 200, { ok: true }); }
   if (act === 'login') {
     const email = String(b.email || '').trim().toLowerCase(), pw = String(b.password || '');
@@ -18,7 +19,7 @@ export default guard(async (req, res) => {
       u = { uid: 'u' + crypto.randomBytes(6).toString('hex'), email, name: 'Admin', role: 'Admin', pw: hashPw(pw), ts: Date.now() };
       await redis('HSET', 'users', email, JSON.stringify(u));
     }
-    if (!u || !checkPw(pw, u.pw)) { await redis('SET', lockKey, String(fails + 1), 'EX', '900'); return send(res, 401, { error: 'Email or password is wrong.' }); }
+    if (!u || !u.pw || !checkPw(pw, u.pw)) { await redis('SET', lockKey, String(fails + 1), 'EX', '900'); return send(res, 401, { error: 'Email or password is wrong.' }); }
     await redis('DEL', lockKey);
     res.setHeader('Set-Cookie', cookie(makeSession(u)));
     return send(res, 200, { user: { uid: u.uid, email: u.email, name: u.name || '', role: u.role } });
