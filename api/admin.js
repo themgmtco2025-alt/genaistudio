@@ -1,6 +1,6 @@
 // Admin only: people (logins) and provider keys. Keys are write-only: never returned.
 import crypto from 'node:crypto';
-import { redis, guard, body, send, hashPw, setSecret, secretNames } from '../lib/core.js';
+import { secretStatus, redis, guard, body, send, hashPw, setSecret, secretNames } from '../lib/core.js';
 
 export const PROVIDERS = {
   ANTHROPIC_API_KEY: 'Claude API key',
@@ -29,7 +29,7 @@ export default guard(async (req, res, s) => {
     const host = req.headers['x-forwarded-host'] || req.headers.host;
     return send(res, 200, { link: 'https://' + host + '/?reset=' + token });
   }
-  if (act === 'keys') { const set = new Set(await secretNames()); return send(res, 200, { keys: Object.entries(PROVIDERS).map(([k, label]) => ({ name: k, label, set: set.has(k) || !!process.env[k] })) }); }
+  if (act === 'keys') { const keys = []; for (const [k, label] of Object.entries(PROVIDERS)) { const st = await secretStatus(k); keys.push({ name: k, label, set: st === 'ok' || st === 'env', locked: st === 'locked' }); } return send(res, 200, { keys }); }
   if (act === 'setkey') { if (!PROVIDERS[b.name]) return send(res, 400, { error: 'Unknown key' }); await setSecret(b.name, String(b.value || '').trim()); return send(res, 200, { ok: true }); }
   if (act === 'usage') { const month = new Date().toISOString().slice(0, 7); const a = await redis('HGETALL', 'usage:' + month) || []; const rows = []; for (let i = 0; i < a.length; i += 2) { const [uid, model] = a[i].split('|'); rows.push({ uid, model, usd: Number(a[i + 1]) }); } return send(res, 200, { month, rows }); }
   send(res, 400, { error: 'Unknown action' });
